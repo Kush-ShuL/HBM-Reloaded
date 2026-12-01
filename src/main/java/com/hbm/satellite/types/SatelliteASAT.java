@@ -25,7 +25,7 @@ public final class SatelliteASAT extends SatelliteBase {
         if(missilesLoaded<=0){tx="NO AMMO";return;}
         var data=SatelliteSavedData.getData(level);
         Integer frequency=SatelliteRegistry.frequencyFromTargetId(level,cmd[1]);
-        if(frequency!=null&&level.random.nextBoolean()){
+        if(frequency!=null && (level.random.nextBoolean() || cmd[1].equals(getPositionData()))){
             data.remove(frequency);
             com.hbm.satellite.SatelliteInterceptEffect.broadcast(level);
             tx="TARGET DESTROYED";

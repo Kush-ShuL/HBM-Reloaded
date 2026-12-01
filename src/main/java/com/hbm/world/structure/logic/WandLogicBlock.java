@@ -31,7 +31,7 @@ import net.minecraft.world.phys.BlockHitResult;
 /** The original authoring cube: disguise is saved for replacement and does not replace its arrow texture. */
 public final class WandLogicBlock extends BaseEntityBlock implements ToolableBlock, IBomb {
     public static final IntegerProperty META = IntegerProperty.create("legacy_meta", 0, 15);
-    public WandLogicBlock() { this(Properties.of().mapColor(MapColor.METAL).strength(0, 0).requiresCorrectToolForDrops()); }
+    public WandLogicBlock() { this(Properties.of().mapColor(MapColor.METAL).strength(-1F, 3600000F).noLootTable().requiresCorrectToolForDrops()); }
     private WandLogicBlock(Properties properties) { super(properties); registerDefaultState(stateDefinition.any().setValue(META, 0)); }
     @Override protected MapCodec<? extends WandLogicBlock> codec() { return simpleCodec(WandLogicBlock::new); }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(META); }

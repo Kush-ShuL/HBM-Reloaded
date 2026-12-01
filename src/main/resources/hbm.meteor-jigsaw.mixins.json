@@ -4,6 +4,7 @@
   "package": "com.hbm.world.structure.meteor.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "JigsawAuthoringRangeMixin",
     "JigsawPlacementAccess",
     "MeteorTemplatePoolAccess",
     "MeteorPieceStateAccess",

@@ -7,7 +7,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 /** Explicit source BE mutations, bound only to real implementations; unsupported dependencies fail before placement. */
 public final class GeneratedAttachments {
-    public enum BobbleType {NONE,STRENGTH,PERCEPTION,ENDURANCE,CHARISMA,INTELLIGENCE,AGILITY,LUCK,BOB,FRIZZLE,PU238,VT,DOC,BLUEHAT,PHEO,ADAM29,UFFR,VAER,NOS,DRILLGON,CIRNO,MICROWAVE,PEEP,MELLOW,ABEL}
+    public enum BobbleType {NONE,STRENGTH,PERCEPTION,ENDURANCE,CHARISMA,INTELLIGENCE,AGILITY,LUCK,BOB,FRIZZLE,PU238,VT,DOC,BLUEHAT,PHEO,ADAM29,UFFR,VAER,NOS,DRILLGON,CIRNO,MICROWAVE,PEEP,MELLOW,ABEL,WOLF}
     public interface Backend {boolean supports(String sourceKind);void apply(String sourceKind,WorldGenLevel level,BlockPos position,CompoundTag values);}
     private static Backend backend;
     public static void install(Backend actual){backend=Objects.requireNonNull(actual);}

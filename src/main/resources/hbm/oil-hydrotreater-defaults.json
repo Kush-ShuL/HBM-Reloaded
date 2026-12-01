@@ -95,6 +95,38 @@
         "SOURGAS",
         15
       ]
+    },
+    {
+      "input": "FLUE",
+      "hydrogen": [
+        "HYDROGEN",
+        10,
+        1
+      ],
+      "output1": [
+        "CARBONDIOXIDE",
+        50
+      ],
+      "output2": [
+        "SOURGAS",
+        30
+      ]
+    },
+    {
+      "input": "CARBONDIOXIDE",
+      "hydrogen": [
+        "HYDROGEN",
+        10,
+        1
+      ],
+      "output1": [
+        "SPENTSTEAM",
+        50
+      ],
+      "output2": [
+        "PETROLEUM",
+        25
+      ]
     }
   ]
 }

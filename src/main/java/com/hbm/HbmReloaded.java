@@ -490,7 +490,6 @@ public final class HbmReloaded {
         com.hbm.block.oilplant.OilBotanyContent.register(modBus);
         com.hbm.machine.oilextraction.OilExtractionContent.register(modBus);
         com.hbm.weapon.artillery.ArtilleryAmmoContent.register(modBus);
-        com.hbm.item.singularity.refinement.SingularityRefinementContent.register(modBus);
         com.hbm.world.structure.forest.ForestFixtureContent.register(modBus);
         com.hbm.machine.turret.TurretContent.register(modBus);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, com.hbm.machine.turret.TurretSettings.SPEC, "hbm-turrets-server.toml");

@@ -15,7 +15,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** Actual BlockWand(Blocks.air), a persistent authoring marker, not an AIR substitute. */
 public final class WandAirMarkerBlock extends Block {
     public final Block exportAs=Blocks.AIR;
-    public WandAirMarkerBlock(){this(Properties.of().mapColor(MapColor.NONE).strength(0,0).sound(SoundType.STONE).noCollission().noOcclusion());}
+    public WandAirMarkerBlock(){this(Properties.of().mapColor(MapColor.NONE).strength(0,0).noLootTable().sound(SoundType.STONE).noCollission().noOcclusion());}
     private WandAirMarkerBlock(Properties properties){super(properties);}
     @Override protected MapCodec<? extends WandAirMarkerBlock> codec(){return simpleCodec(WandAirMarkerBlock::new);}
     @Override protected VoxelShape getShape(BlockState state,BlockGetter level,BlockPos pos,CollisionContext context){return box(1,1,1,15,15,15);}

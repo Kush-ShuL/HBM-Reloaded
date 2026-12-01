@@ -9,6 +9,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 /** Exact original ItemRenderMissileLauncher matrices and four animated OBJ parts. */
 public class ItemRenderMissileLauncher extends LegacyGunRenderer {
+    private final net.minecraft.resources.ResourceLocation texture;
+    public ItemRenderMissileLauncher(net.minecraft.resources.ResourceLocation texture) { this.texture = texture; }
 
 	@Override
 	protected float getTurnMagnitude(ItemStack stack) { return ItemGunBaseNT.getIsAiming(stack) ? 2.5F : -0.5F; }
@@ -30,7 +32,7 @@ public class ItemRenderMissileLauncher extends LegacyGunRenderer {
 		
 		ItemGunBaseNT gun = (ItemGunBaseNT) stack.getItem();
 		Player player = Minecraft.getInstance().player;
-		LegacyGunGL.texture(MissileLauncherModels.missile_launcher_tex);
+		LegacyGunGL.texture(texture);
 		double scale = 0.5D;
 		LegacyGunGL.glScaled(scale, scale, scale);
 
@@ -126,7 +128,7 @@ public class ItemRenderMissileLauncher extends LegacyGunRenderer {
 	public void renderOther(ItemStack stack, ItemRenderType type, Object... data) {
 		LegacyGunGL.glEnable(LegacyGunGL.GL_LIGHTING);
 
-		LegacyGunGL.texture(MissileLauncherModels.missile_launcher_tex);
+		LegacyGunGL.texture(texture);
 		ItemGunBaseNT gun = (ItemGunBaseNT) stack.getItem();
 		
 		LegacyGunGL.glShadeModel(LegacyGunGL.GL_SMOOTH);

@@ -1,5 +1,37 @@
 {
   "states": {
+    "hbm:tile.pedestal:0": {
+      "sourceName": "hbm:tile.pedestal",
+      "metadata": 0,
+      "originalClass": "BlockPedestal",
+      "rotationPolicy": "none",
+      "rotations": [
+        {
+          "Name": "hbm:pedestal",
+          "Properties": {
+            "trapped": "false"
+          }
+        },
+        {
+          "Name": "hbm:pedestal",
+          "Properties": {
+            "trapped": "false"
+          }
+        },
+        {
+          "Name": "hbm:pedestal",
+          "Properties": {
+            "trapped": "false"
+          }
+        },
+        {
+          "Name": "hbm:pedestal",
+          "Properties": {
+            "trapped": "false"
+          }
+        }
+      ]
+    },
     "hbm:tile.#undef:5": {
       "sourceName": "hbm:tile.#undef",
       "metadata": 5,

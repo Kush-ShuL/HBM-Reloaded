@@ -65,6 +65,7 @@ final class BobblePose {
 		case PEEP:		bindTexture(bobble_peep); break;
 		case MELLOW:	bindTexture(bobble_mellow); break;
 		case ABEL:		bindTexture(bobble_abel); break;
+		case WOLF:		bindTexture(ResourceLocation.parse("hbm:textures/models/trinkets/wolfeclipses.png")); break;
 		default:		bindTexture(ResourceLocation.parse("hbm:textures/models/thegadget3_.png"));
 		}
 		

@@ -1,0 +1,47 @@
+{
+  "type": "hbm:plasma_forge",
+  "name": "plsm.sparksing",
+  "duration": 1200,
+  "power": 10000000,
+  "ignition_temp": 10000000,
+  "order": 45,
+  "output_items": [
+    {
+      "pool": [
+        {
+          "stack": {
+            "id": "hbm:singularity_spark",
+            "count": 1
+          }
+        }
+      ]
+    }
+  ],
+  "input_items": [
+    {
+      "ingredient": {
+        "item": "hbm:singularity"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "hbm:powder_spark_mix"
+      },
+      "count": 24
+    },
+    {
+      "ingredient": {
+        "item": "hbm:particle_sparkticle"
+      },
+      "count": 1
+    }
+  ],
+  "input_fluids": [
+    {
+      "type": "ASCHRAB",
+      "amount": 4000,
+      "pressure": 0
+    }
+  ]
+}

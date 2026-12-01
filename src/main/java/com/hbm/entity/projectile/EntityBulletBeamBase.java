@@ -81,7 +81,12 @@ public class EntityBulletBeamBase extends Entity implements IEntityWithComplexSp
         next.setRotationsFromVector(delta);next.performHitscanExternal(250);level().addFreshEntity(next);
         if(level() instanceof ServerLevel server){var packet=new TinyExplosionEffects(origin.x,origin.y,origin.z);for(var player:server.players())if(player.distanceToSqr(origin)<=100D*100D)PacketDistributor.sendToPlayer(player,packet);}
     }
-    protected void onImpact(HitResult hit){if(!level().isClientSide&&config.onImpactBeam!=null)config.onImpactBeam.accept(this,hit);}
+    protected void onImpact(HitResult hit) {
+        if (level().isClientSide) return;
+        if (config.onImpactBeam != null) config.onImpactBeam.accept(this, hit);
+        if (config.corrupted && hit instanceof BlockHitResult block)
+            com.hbm.worldgen.redroom.RedRoomGenerator.onCorruptedHit(level(), block);
+    }
     public boolean doesImpactEntities(){return config.impactsEntities;}public boolean doesPenetrate(){return config.doesPenetrate;}public boolean isSpectral(){return config.isSpectral;}
     @Override public boolean fireImmune(){return true;}@Override public boolean displayFireAnimation(){return false;}
     @Override public boolean shouldBeSaved(){return false;}

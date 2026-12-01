@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "hbm:structure_pool",
+          "pool": "TEMPORARY_GLUNCH_BEYOND_BLACK_ROOM_ITEM_POOL"
+        }
+      ]
+    }
+  ]
+}

@@ -35,6 +35,11 @@ public final class JetpackNetwork {
         }, in -> new Controls(in.readBoolean(), in.readBoolean()));
         @Override public Type<Controls> type() { return TYPE; }
     }
+    public record Cycle() implements CustomPacketPayload {
+        public static final Type<Cycle> TYPE = new Type<>(id("cycle_modular_jetpack"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Cycle> CODEC = StreamCodec.unit(new Cycle());
+        @Override public Type<Cycle> type() { return TYPE; }
+    }
     public record State(boolean enabled, boolean inform) implements CustomPacketPayload {
         public static final Type<State> TYPE = new Type<>(id("source_jetpack_state"));
         public static final StreamCodec<RegistryFriendlyByteBuf, State> CODEC = StreamCodec.of((out, value) -> {
@@ -78,6 +83,8 @@ public final class JetpackNetwork {
     }
     private static void payloads(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
+        registrar.playToServer(Cycle.TYPE, Cycle.CODEC, (packet, context) ->
+                context.enqueueWork(() -> ModularJetpackItem.cycleMode(context.player())));
         registrar.playToServer(Controls.TYPE, Controls.CODEC, (packet, context) -> context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
             var keys = keys(player);

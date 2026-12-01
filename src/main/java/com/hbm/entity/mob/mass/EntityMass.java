@@ -40,6 +40,34 @@ public final class EntityMass extends Monster implements com.hbm.damage.IResista
     @Override public void aiStep() {
         super.aiStep();
         if (!(level() instanceof ServerLevel server) || !isAlive()) return;
+        if (getTarget() != null && (!getTarget().isAlive() || distanceToSqr(getTarget()) > 150 * 150)) setTarget(null);
+        if (getTarget() == null && tickCount % 20 == 0) {
+            for (var player : server.getEntitiesOfClass(Player.class, getBoundingBox().inflate(150),
+                    player -> player.isAlive() && !player.isSpectator() && distanceToSqr(player) <= 150 * 150)) {
+                if (hasLineOfSight(player)) {
+                    setTarget(player);
+                    break;
+                }
+            }
+        }
+        int phase = tickCount + getId();
+        if (getTarget() == null) {
+            patrol(server, phase);
+        } else {
+            var delta = getTarget().position().subtract(position());
+            if (delta.lengthSqr() > 1) move(MoverType.SELF, delta.normalize().scale(.25));
+        }
+        for (var target : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox(), e -> e != this && e.isAlive() && !e.isSpectator())) {
+            var source=HbmDamageSources.source(server,HbmDamageSources.turbofan);
+            com.hbm.damage.LegacyEntityDamage.attackEntityFromNT(target,source,1000F,true,false,0,1000,2);
+            if(!target.isAlive())com.hbm.explosion.ExplosionDeathEffects.decide(target,source);
+        }
+        if (phase % 100 == 0) sound("entity.massScream", 10F, 1F);
+        if (random.nextBoolean()) sound("block.assemblerStrike", 1F, .5F + random.nextFloat() * .25F);
+        if (random.nextInt(20) == 0) sound("block.crateBreak", 1F, .5F + random.nextFloat() * .25F);
+    }
+
+    private void patrol(ServerLevel server, int phase) {
         if (home == null) home = blockPosition();
         if (--moveTimer <= 0) {
             Direction next = Direction.getRandom(random);
@@ -53,7 +81,6 @@ public final class EntityMass extends Monster implements com.hbm.damage.IResista
         direction = constrainedDirection(server);
         var movement = direction == null ? net.minecraft.world.phys.Vec3.ZERO : net.minecraft.world.phys.Vec3.atLowerCornerOf(direction.getNormal()).scale(.2);
         move(MoverType.SELF, movement);
-        int phase = tickCount + getId();
         if (phase % 10 == 0 && server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING)) {
             var center = BlockPos.containing(getX(), getY() + 1.5, getZ());
             for (var pos : BlockPos.betweenClosed(center.offset(-1,-1,-1), center.offset(1,1,1))) {
@@ -61,14 +88,6 @@ public final class EntityMass extends Monster implements com.hbm.damage.IResista
                     server.destroyBlock(pos, false, this);
             }
         }
-        for (var target : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox(), e -> e != this && e.isAlive() && !e.isSpectator())) {
-            var source=HbmDamageSources.source(server,HbmDamageSources.turbofan);
-            com.hbm.damage.LegacyEntityDamage.attackEntityFromNT(target,source,1000F,true,false,0,1000,2);
-            if(!target.isAlive())com.hbm.explosion.ExplosionDeathEffects.decide(target,source);
-        }
-        if (phase % 100 == 0) sound("entity.massScream", 10F, .5F);
-        if (random.nextBoolean()) sound("block.assemblerStrike", 1F, .5F + random.nextFloat() * .25F);
-        if (random.nextInt(20) == 0) sound("block.crateBreak", 1F, .5F + random.nextFloat() * .25F);
     }
 
     private Direction constrainedDirection(ServerLevel server) {

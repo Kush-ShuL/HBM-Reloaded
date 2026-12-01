@@ -7,6 +7,12 @@
       "pending": []
     },
     {
+      "name": "altar",
+      "template": "hbm:legacy_natural/altar",
+      "available": true,
+      "pending": []
+    },
+    {
       "name": "vertibird",
       "template": "hbm:legacy_natural/vertibird",
       "available": true,
@@ -233,6 +239,21 @@
       "pending": [],
       "sourceBlocks": 5850,
       "sourceBlockEntities": 4,
+      "contextStates": 0,
+      "jigsaws": 0,
+      "lootMarkers": 0,
+      "inventories": 0,
+      "runtimeValidated": false
+    },
+    {
+      "symbol": "altar",
+      "template": "hbm:legacy_natural/altar",
+      "source": "src/main/resources/assets/hbm/structures/altar.nbt",
+      "sourceArchive": "hbm/legacy-structure-source/altar.nbt",
+      "available": true,
+      "pending": [],
+      "sourceBlocks": 445,
+      "sourceBlockEntities": 6,
       "contextStates": 0,
       "jigsaws": 0,
       "lootMarkers": 0,

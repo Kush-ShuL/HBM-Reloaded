@@ -23,9 +23,14 @@ import net.neoforged.neoforge.client.model.BakedModelWrapper;
 @EventBusSubscriber(modid="hbm",value=Dist.CLIENT,bus=EventBusSubscriber.Bus.MOD)
 public final class MissileLauncherClient {
     private MissileLauncherClient(){}
-    @SubscribeEvent public static void extensions(RegisterClientExtensionsEvent event){var renderer=new ItemRenderMissileLauncher();event.registerItem(new IClientItemExtensions(){public BlockEntityWithoutLevelRenderer getCustomRenderer(){return renderer;}public HumanoidModel.ArmPose getArmPose(LivingEntity owner,InteractionHand hand,ItemStack stack){return GunHandPoses.pose(owner,hand,stack);}},MissileLauncherContent.MISSILE_LAUNCHER.get());}
+    @SubscribeEvent public static void extensions(RegisterClientExtensionsEvent event){bind(event, MissileLauncherContent.MISSILE_LAUNCHER.get(), MissileLauncherModels.missile_launcher_tex);
+        bind(event, MissileLauncherContent.LASER.get(), ResourceLocation.parse("hbm:textures/models/weapons/missile_launcher_laser.png"));
+    }
+    private static void bind(RegisterClientExtensionsEvent event, Item item, ResourceLocation texture) {
+        var renderer=new ItemRenderMissileLauncher(texture);event.registerItem(new IClientItemExtensions(){public BlockEntityWithoutLevelRenderer getCustomRenderer(){return renderer;}public HumanoidModel.ArmPose getArmPose(LivingEntity owner,InteractionHand hand,ItemStack stack){return GunHandPoses.pose(owner,hand,stack);}},item);}
     @SubscribeEvent public static void setup(FMLClientSetupEvent event){event.enqueueWork(()->{
-        var stack=new ItemStack(MissileLauncherContent.MISSILE_LAUNCHER.get());MissileLauncherContent.MISSILE_LAUNCHER.get().getConfig(stack,0).hud(SourceGunHudComponents.HUD_COMPONENT_DURABILITY,SourceGunHudComponents.HUD_COMPONENT_AMMO);
+        for (var stack : MissileLauncherContent.allStacks()) ((com.hbm.weapon.sedna.gun.ItemGunBaseNT)stack.getItem()).getConfig(stack,0).hud(SourceGunHudComponents.HUD_COMPONENT_DURABILITY,SourceGunHudComponents.HUD_COMPONENT_AMMO);
+        MissileLauncherBullets.LASER.setRendererBeam((beam,partial)->com.hbm.client.weapon.energy.EnergyBeams.laser(beam,partial,0x20,0x10,0,6,.05F));
         for(var config:MissileLauncherBullets.ROCKETS)config.setRenderer(MissileLauncherClient::rocket);
     });}
     private static void rocket(EntityBulletBaseMK4 bullet,float partial){
@@ -37,6 +42,6 @@ public final class MissileLauncherClient {
         if(length>0)GunBulletRenderer.renderBulletStandard(0x808080,0xFFF2A7,length*2,.03125D,.03125D*.25D,true);
     }
 
-    @SubscribeEvent public static void models(ModelEvent.ModifyBakingResult event){event.getModels().replaceAll((id,model)->id.getVariant().equals("inventory")&&id.id().equals(ResourceLocation.parse("hbm:gun_missile_launcher"))?new Model(model):model);}
+    @SubscribeEvent public static void models(ModelEvent.ModifyBakingResult event){event.getModels().replaceAll((id,model)->id.getVariant().equals("inventory")&&(id.id().equals(MissileLauncherContent.MISSILE_LAUNCHER.getId())||id.id().equals(MissileLauncherContent.LASER.getId()))?new Model(model):model);}
     private static final class Model extends BakedModelWrapper<BakedModel>{Model(BakedModel model){super(model);}@Override public boolean isCustomRenderer(){return true;}@Override public boolean isGui3d(){return false;}@Override public ItemTransforms getTransforms(){return ItemTransforms.NO_TRANSFORMS;}@Override public BakedModel applyTransform(ItemDisplayContext context,com.mojang.blaze3d.vertex.PoseStack pose,boolean left){return this;}}
 }

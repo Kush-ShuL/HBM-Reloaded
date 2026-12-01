@@ -1,0 +1,25 @@
+{
+  "type": "hbm:particle_accelerator",
+  "input1": {
+    "ingredient": {
+      "item": "hbm:particle_copper"
+    },
+    "count": 1
+  },
+  "input2": {
+    "ingredient": {
+      "tag": "hbm:billets/uranium_238"
+    },
+    "count": 1
+  },
+  "momentum": 10000,
+  "output1": {
+    "id": "hbm:singularity_proto",
+    "count": 1
+  },
+  "output2": {
+    "id": "hbm:nuclear_waste_tiny",
+    "count": 1
+  },
+  "order": 11
+}

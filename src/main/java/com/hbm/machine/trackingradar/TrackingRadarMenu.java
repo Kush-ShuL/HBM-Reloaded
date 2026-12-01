@@ -19,29 +19,34 @@ public final class TrackingRadarMenu extends AbstractContainerMenu {
 
     private final Container inventory;
     private final ContainerData data;
-    private final List<Contact> contacts;
+    private final RadarEntity radar;
 
     public TrackingRadarMenu(int id, Inventory player, RegistryFriendlyByteBuf buffer) {
-        this(id, player, new SimpleContainer(1), new SimpleContainerData(3),
-                buffer.readList(in -> new Contact(in.readVarInt(), in.readVarInt(), in.readVarInt(), in.readVarInt())));
+        this(id, player, new SimpleContainer(1), new SimpleContainerData(6),
+                player.player.level().getBlockEntity(buffer.readBlockPos()) instanceof RadarEntity radar ? radar : null);
         data.set(2, -1);
     }
 
     public TrackingRadarMenu(int id, Inventory player, RadarEntity radar) {
         this(id, player, radar, new ContainerData() {
             @Override public int get(int index) {
-                return index == 2 ? radar.mode() : (int) (radar.getPower() >>> (index * 16)) & 0xFFFF;
+                return switch (index) {
+                    case 2 -> radar.mode();
+                    case 3 -> radar.scaledProgress();
+                    case 4, 5 -> radar.signal(index - 4);
+                    default -> (int)(radar.getPower() >>> (index * 16)) & 0xFFFF;
+                };
             }
             @Override public void set(int index, int value) {}
-            @Override public int getCount() { return 3; }
-        }, List.of());
+            @Override public int getCount() { return 6; }
+        }, radar);
     }
 
-    private TrackingRadarMenu(int id, Inventory player, Container inventory, ContainerData data, List<Contact> contacts) {
+    private TrackingRadarMenu(int id, Inventory player, Container inventory, ContainerData data, RadarEntity radar) {
         super(TrackingRadarContent.MENU.get(), id);
         this.inventory = inventory;
         this.data = data;
-        this.contacts = List.copyOf(contacts);
+        this.radar = radar;
         addSlot(new Slot(inventory, 0, 232, 108) {
             @Override public boolean mayPlace(ItemStack stack) { return stack.getItem() instanceof HbmBattery; }
         });
@@ -54,7 +59,9 @@ public final class TrackingRadarMenu extends AbstractContainerMenu {
 
     public long power() { return (data.get(0) & 0xFFFFL) | ((data.get(1) & 0xFFFFL) << 16); }
     public int mode() { return data.get(2); }
-    public List<Contact> contacts() { return contacts; }
+    public int progressWidth() { return (data.get(3) * 168 + 9999) / 10000; }
+    public boolean linked(int station) { return data.get(4 + station) > 0; }
+    public List<Contact> contacts() { return radar == null ? List.of() : radar.contacts(); }
 
     @Override public boolean stillValid(Player player) { return inventory.stillValid(player); }
 

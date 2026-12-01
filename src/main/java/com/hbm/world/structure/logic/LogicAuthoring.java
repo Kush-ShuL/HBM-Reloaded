@@ -27,7 +27,7 @@ public final class LogicAuthoring extends BlockEntity implements ICopiable, Muff
     private List<String> pendingDependencies = List.of();
     public LogicAuthoring(BlockPos pos, BlockState state) { this(WandLogicContent.WAND_ENTITY.get(), pos, state); }
     public LogicAuthoring(BlockEntityType<?> type, BlockPos pos, BlockState state) { super(type, pos, state); }
-    public void trigger() { triggerReplace = true; }
+    public void trigger() { triggerReplace = true; setChanged(); }
     /** The source INBTTileEntityTransformable callback receives the one canonical source debug configuration. */
     public void transform(boolean structureDebug) { triggerReplace = !structureDebug; }
     public void transformTE(int coordBaseMode) { transform(com.hbm.config.SourceServerConfig.STRUCTURE_DEBUG.get()); }
@@ -88,8 +88,8 @@ public final class LogicAuthoring extends BlockEntity implements ICopiable, Muff
         placedRotation = tag.getInt("disguiseMeta"); // Authored source copy/paste bug, not rotation.
         if (tag.contains("disguise")) { disguiseId = tag.getString("disguise"); disguiseMeta = tag.getInt("disguiseMeta"); }
     }
-    @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider lookup) { super.saveAdditional(tag, lookup); writeSettings(tag); tag.putBoolean("muffled", muffled); tag.putBoolean("tilted", tilted); if (triggerReplace) tag.putBoolean("hbm_wand_transform", true); }
-    @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider lookup) { super.loadAdditional(tag, lookup); readSettings(tag); muffled = tag.getBoolean("muffled"); tilted = tag.getBoolean("tilted"); if (tag.getBoolean("hbm_wand_transform")) transformTE(0); }
+    @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider lookup) { super.saveAdditional(tag, lookup); writeSettings(tag); tag.putBoolean("muffled", muffled); tag.putBoolean("tilted", tilted); tag.putBoolean("triggerReplace", triggerReplace); }
+    @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider lookup) { super.loadAdditional(tag, lookup); readSettings(tag); muffled = tag.getBoolean("muffled"); tilted = tag.getBoolean("tilted"); triggerReplace = tag.getBoolean("triggerReplace"); if (tag.getBoolean("hbm_wand_transform")) transformTE(0); }
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider lookup) { return saveWithoutMetadata(lookup); }
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
     @Override public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider lookup) { loadAdditional(tag, lookup); }

@@ -89,6 +89,12 @@ public final class RedRoomGenerator {
         if(center.getY()>=level.getMinBuildHeight()+15)
             level.setBlock(center.relative(entry,-4).above(2),brick(15),Block.UPDATE_ALL);
     }
+    public static void onCorruptedHit(Level level, net.minecraft.world.phys.BlockHitResult hit) {
+        if (!(level instanceof ServerLevel server)) return;
+        var state = server.getBlockState(hit.getBlockPos());
+        if (state.is(RedRooms.BRICK.get()) && state.getValue(RoomBrickBlock.META) == 15)
+            buildShaft(server, hit.getBlockPos(), hit.getDirection().getOpposite());
+    }
     public static void buildShaft(ServerLevel level,BlockPos wall,Direction direction){
         if(!direction.getAxis().isHorizontal())return;
         var center=wall.relative(direction,4).below(12);
@@ -104,7 +110,7 @@ public final class RedRoomGenerator {
         level.removeBlock(wall,false);level.removeBlock(wall.below(),false);
         var pos=center.above();
         level.setBlock(pos,PedestalContent.BLOCK.get().defaultBlockState().setValue(PedestalBlock.TRAPPED,true),Block.UPDATE_ALL);
-        if(level.getBlockEntity(pos) instanceof PedestalBlockEntity pedestal)pedestal.setItem(new ItemStack(HbmContent.item("nothing")));
+        if(level.getBlockEntity(pos) instanceof PedestalBlockEntity pedestal)pedestal.setItem(LegacyStructureLoot.sample(level,"TEMPORARY_GLUNCH_BEYOND_BLACK_ROOM_ITEM_POOL",level.random));
     }
     private static void black(ServerLevel level,BlockPos center,Direction opening){
         shell(level,center,opening);interior(level,center,true);

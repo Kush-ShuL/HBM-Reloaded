@@ -56,8 +56,12 @@ public class ItemGunBaseNT extends Item implements IProtectiveItem {
     public ItemGunBaseNT setDefaultAmmoExpensive(GunAmmo ammo,int count){isDefaultExpensive=true;return setDefaultAmmo(ammo,count);}
     public ItemGunBaseNT setNameMutator(Function<ItemStack,String> mutator){LAMBDA_NAME_MUTATOR=mutator;return this;}
     @Override public Component getName(ItemStack stack){if(LAMBDA_NAME_MUTATOR!=null){String name=LAMBDA_NAME_MUTATOR.apply(stack);if(name!=null)return Component.translatable(name+".name");}return Component.translatable("item."+net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(this).getPath()+".name");}
+    public static boolean corruptedLock(ItemStack stack) {
+        return stack.getItem() instanceof ItemGunBaseNT gun && gun.quality == WeaponQuality.CORRUPTED
+                && stack.getOrDefault(com.hbm.hazard.HbmHazards.LEGACY_METADATA.get(), 0) != 666;
+    }
     public void handleKeybind(LivingEntity entity,Container inventory,ItemStack stack,GunKey key,boolean next){
-        if(!GunSettings.enabled())return;
+        if(!GunSettings.enabled() || corruptedLock(stack))return;
         for(int i=0;i<configs_DNA.length;i++){
             var config=getConfig(stack,i);var context=new LambdaContext(config,entity,inventory,i);
             boolean old=switch(key){case PRIMARY->getPrimary(stack,i);case SECONDARY->getSecondary(stack,i);case TERTIARY->getTertiary(stack,i);case RELOAD->getReloadKey(stack,i);};

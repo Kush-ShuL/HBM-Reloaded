@@ -32,14 +32,14 @@ public final class TandemPackets {
     }
     private static CompoundTag read(RegistryFriendlyByteBuf buffer){var tag=buffer.readNbt();if(tag==null)throw new IllegalArgumentException("Missing actual tandem settings");return tag;}
     public static void open(ServerLevel level,Player player,TandemEntity tile){
-        if(player instanceof ServerPlayer actor){var session=new Session(UUID.randomUUID(),level.dimension().location(),tile.getBlockPos().immutable());SESSIONS.put(actor,session);PacketDistributor.sendToPlayer(actor,new Open(session.pos,session.token,tile.settings()));}
+        if(player instanceof ServerPlayer actor && actor.isCreative() && actor.distanceToSqr(tile.getBlockPos().getCenter()) < 225){var session=new Session(UUID.randomUUID(),level.dimension().location(),tile.getBlockPos().immutable());SESSIONS.put(actor,session);PacketDistributor.sendToPlayer(actor,new Open(session.pos,session.token,tile.settings()));}
     }
     public static void register(RegisterPayloadHandlersEvent event){
         var registrar=event.registrar("1");
         registrar.playToClient(Open.TYPE,Open.CODEC,(packet,context)->context.enqueueWork(()->CLIENT_OPEN.accept(packet)));
         registrar.playToServer(Control.TYPE,Control.CODEC,(packet,context)->context.enqueueWork(()->{
-            if(!(context.player() instanceof ServerPlayer actor))return;
-            var session=SESSIONS.get(actor);if(session==null||!session.token.equals(packet.token)||!session.dimension.equals(actor.serverLevel().dimension().location())||!session.pos.equals(packet.pos)||actor.distanceToSqr(packet.pos.getCenter())>64)return;
+            if(!(context.player() instanceof ServerPlayer actor) || !actor.isCreative())return;
+            var session=SESSIONS.get(actor);if(session==null||!session.token.equals(packet.token)||!session.dimension.equals(actor.serverLevel().dimension().location())||!session.pos.equals(packet.pos)||actor.distanceToSqr(packet.pos.getCenter())>=225)return;
             if(actor.serverLevel().getChunkSource().getChunkNow(packet.pos.getX()>>4,packet.pos.getZ()>>4)==null)return;
             if(!(actor.serverLevel().getBlockEntity(packet.pos) instanceof TandemEntity tile))return;
             SESSIONS.remove(actor);tile.edit(packet.settings);

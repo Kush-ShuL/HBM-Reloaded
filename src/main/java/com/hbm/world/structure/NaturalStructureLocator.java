@@ -31,6 +31,7 @@ public final class NaturalStructureLocator {
     private static final List<String> SOURCE_NAMES = List.of(
             "abandoned_arcticstation",
             "aircraft_carrier",
+            "altar",
             "beached_patrol",
             "broadcaster_tower",
             "bunker",

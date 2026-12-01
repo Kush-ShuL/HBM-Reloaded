@@ -23,8 +23,9 @@ public abstract class LegacyGunRenderer extends BlockEntityWithoutLevelRenderer 
     @Override public float modelFov(ItemStack stack,float partial){interp=partial;return getBaseFOV(stack);}
     public float getViewFOV(ItemStack stack,float fov){return fov;}
     public float viewFov(ItemStack stack,float fov,float partial){interp=partial;return getViewFOV(stack,fov);}
-    public final void firstPerson(ItemStack stack,PoseStack poses,MultiBufferSource buffers,int light,int overlay,float partial){interp=partial;poses.pushPose();try(var scope=LegacyGunGL.push(poses,buffers,light,overlay)){setupFirstPerson(stack);renderFirstPerson(stack);}catch(RuntimeException|Error failure){throw failure;}catch(Exception impossible){throw new AssertionError(impossible);}finally{poses.popPose();}}
+    public final void firstPerson(ItemStack stack,PoseStack poses,MultiBufferSource buffers,int light,int overlay,float partial){if(ItemGunBaseNT.corruptedLock(stack))return;interp=partial;poses.pushPose();try(var scope=LegacyGunGL.push(poses,buffers,light,overlay)){setupFirstPerson(stack);renderFirstPerson(stack);}catch(RuntimeException|Error failure){throw failure;}catch(Exception impossible){throw new AssertionError(impossible);}finally{poses.popPose();}}
     @Override public final void renderByItem(ItemStack stack,ItemDisplayContext context,PoseStack poses,MultiBufferSource buffers,int light,int overlay){
+        if(ItemGunBaseNT.corruptedLock(stack))return;
         if(context.firstPerson()){poses.pushPose();try(var hand=GunHandTransforms.held(poses,context)){poses.translate(.5,.5,.5);poses.mulPose(Axis.YP.rotationDegrees(180));firstPerson(stack,poses,buffers,light,overlay,0);}finally{poses.popPose();}return;}
         poses.pushPose();try(var hand=GunHandTransforms.held(poses,context);var scope=LegacyGunGL.push(poses,buffers,light,overlay)){
             ItemRenderType type;
@@ -40,7 +41,7 @@ public abstract class LegacyGunRenderer extends BlockEntityWithoutLevelRenderer 
     public void setupEntity(ItemStack stack){LegacyGunGL.glScaled(.125,.125,.125);LegacyGunGL.glRotated(-90,0,1,0);}
     public void setupModTable(ItemStack stack){LegacyGunGL.glScaled(-5,-5,-5);LegacyGunGL.glRotated(90,0,1,0);}
     @Override public final void renderFirstPerson(ItemStack stack,PoseStack poses,MultiBufferSource buffers,int light,int overlay,float partial){firstPerson(stack,poses,buffers,light,overlay,partial);}
-    @Override public final void renderModificationTable(ItemStack stack,int configuration,PoseStack poses,MultiBufferSource buffers,int light,int overlay,float partial){interp=partial;poses.pushPose();try(var scope=LegacyGunGL.push(poses,buffers,light,overlay)){setupModTable(stack);renderModTable(stack,configuration);}catch(RuntimeException|Error failure){throw failure;}catch(Exception impossible){throw new AssertionError(impossible);}finally{poses.popPose();}}
+    @Override public final void renderModificationTable(ItemStack stack,int configuration,PoseStack poses,MultiBufferSource buffers,int light,int overlay,float partial){if(ItemGunBaseNT.corruptedLock(stack))return;interp=partial;poses.pushPose();try(var scope=LegacyGunGL.push(poses,buffers,light,overlay)){setupModTable(stack);renderModTable(stack,configuration);}catch(RuntimeException|Error failure){throw failure;}catch(Exception impossible){throw new AssertionError(impossible);}finally{poses.popPose();}}
     public boolean isAkimbo(LivingEntity entity){return false;}
     public void setupThirdPersonAkimbo(ItemStack stack){LegacyGunGL.glScaled(.125,.125,.125);LegacyGunGL.glRotated(15,0,0,1);LegacyGunGL.glRotated(12.5,0,1,0);LegacyGunGL.glRotated(10,1,0,0);LegacyGunGL.glTranslated(5,0,0);}
     public void renderEquipped(ItemStack stack,Object... data){renderOther(stack,ItemRenderType.EQUIPPED,data);}

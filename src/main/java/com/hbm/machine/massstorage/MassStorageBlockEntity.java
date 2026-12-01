@@ -105,7 +105,7 @@ public final class MassStorageBlockEntity extends LockableBlockEntity implements
     }
     @Override public CompoundTag getSettings(Level world,BlockPos pos){var tag=new CompoundTag();var list=new ListTag();if(!getFilterType().isEmpty()){var value=(CompoundTag)getFilterType().save(world.registryAccess());value.putByte("slot",(byte)0);list.add(value);}tag.put("items",list);return tag;}
     @Override public void pasteSettings(CompoundTag tag,int index,Level world,Player player,BlockPos pos){
-        //Original IControlReceiverFilter copy path is independent of the GUI's nonempty-stockpile guard.
+        if (stockpile > 0) return;
         var list=tag.getList("items",Tag.TAG_COMPOUND);if(list.size()>1&&index<list.size()){var value=list.getCompound(0);int slot=value.getByte("slot");boolean router=tag.contains("modes")&&slot>index*5&&slot<index*+5;if(slot<2||router){var stack=ItemStack.parseOptional(world.registryAccess(),value);if(!stack.isEmpty()&&slot+1>=0&&slot+1<3)setItem(slot+1,stack);}}
     }
     @Override public String[] infoForDisplay(Level world,BlockPos pos){return new String[]{"copytool.filter"};}

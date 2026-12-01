@@ -9,7 +9,7 @@ import net.minecraft.world.level.material.MapColor;
 
 /** Source invisible runtime hides rendering/opacity only; its full collision is deliberately retained. */
 public final class InvisibleLogicBlock extends LogicBlock {
-    public InvisibleLogicBlock() { this(Properties.of().mapColor(MapColor.STONE).strength(0,0).requiresCorrectToolForDrops().noOcclusion()); }
+    public InvisibleLogicBlock() { this(Properties.of().mapColor(MapColor.STONE).strength(0,0).noLootTable().requiresCorrectToolForDrops().noOcclusion()); }
     private InvisibleLogicBlock(Properties properties) { super(properties); }
     @Override protected MapCodec<? extends InvisibleLogicBlock> codec() { return simpleCodec(InvisibleLogicBlock::new); }
     @Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }

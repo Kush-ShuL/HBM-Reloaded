@@ -27,7 +27,7 @@ import net.minecraft.world.phys.BlockHitResult;
 /** Genuine tool-driven Loot authoring cube; not a fabricated GUI or loot generator. */
 public final class LootEditorBlock extends BaseEntityBlock implements ToolableBlock,IBomb {
     public static final IntegerProperty ROTATION=IntegerProperty.create("rotation",0,3);
-    public LootEditorBlock(){super(Properties.of().mapColor(MapColor.METAL).strength(0,0).requiresCorrectToolForDrops());registerDefaultState(stateDefinition.any().setValue(ROTATION,0));}
+    public LootEditorBlock(){super(Properties.of().mapColor(MapColor.METAL).strength(-1F, 3600000F).noLootTable().requiresCorrectToolForDrops());registerDefaultState(stateDefinition.any().setValue(ROTATION,0));}
     @Override protected MapCodec<? extends BaseEntityBlock> codec(){return MapCodec.unit(this);}
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder){builder.add(ROTATION);}
     @Override protected RenderShape getRenderShape(BlockState state){return RenderShape.MODEL;}

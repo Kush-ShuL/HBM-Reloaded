@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 /** Each modular part has an independent registry ID rather than source metadata. */
 public final class JetpackPartItem extends Item {
     public enum Part {
-        TANK_COALGAS("COALGAS",1000), TANK_KEROSENE("KEROSENE",2000), TANK_JETFUEL("KEROSENE_REFORM",4000),
+        TANK_COALGAS("COALGAS",1000,.75), TANK_KEROSENE("KEROSENE",2000,1), TANK_JETFUEL("KEROSENE_REFORM",4000,1.25),
         EXTENSION_TANKS(null,6000), THRUSTERS(.1), THRUSTER_LARGE(.3), STABILIZER, WINGS;
         public final String tankType;
         public final int tankSize;

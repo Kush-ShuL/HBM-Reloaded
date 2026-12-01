@@ -349,6 +349,44 @@
           "file": "legacy/src/main/java/com/hbm/inventory/recipes/PrecAssRecipes.java",
           "line": 195
         }
+      },
+      {
+        "kind": "pair",
+        "recipe": {
+          "name": "precass.singularity",
+          "duration": 600,
+          "power": 20000,
+          "inputItem": [
+            [
+              "item",
+              "hbm:singularity_proto",
+              1,
+              0
+            ],
+            [
+              "tag",
+              "c:dusts/schrabidate",
+              32
+            ],
+            [
+              "tag",
+              "hbm:material_groups/resistant_alloy/plates/welded",
+              8
+            ],
+            [
+              "tag",
+              "hbm:wires/dense/bscco",
+              16
+            ]
+          ]
+        },
+        "output": [
+          "hbm:orbital_assembly_singularity",
+          1,
+          0
+        ],
+        "chance": 50,
+        "reclaim": 100
       }
     ]
   },
@@ -708,6 +746,50 @@
           "file": "legacy/src/main/java/com/hbm/inventory/recipes/PrecAssRecipes.java",
           "line": 195
         }
+      },
+      {
+        "kind": "pair",
+        "recipe": {
+          "name": "precass.singularity",
+          "duration": 600,
+          "power": 20000,
+          "inputItem": [
+            [
+              "item",
+              "hbm:singularity_proto",
+              1,
+              0
+            ],
+            [
+              "tag",
+              "c:dusts/schrabidate",
+              32
+            ],
+            [
+              "tag",
+              "hbm:material_groups/resistant_alloy/plates/welded",
+              16
+            ],
+            [
+              "tag",
+              "hbm:wires/dense/bscco",
+              16
+            ],
+            [
+              "item",
+              "hbm:item_expensive_degenerate_matter",
+              1,
+              0
+            ]
+          ]
+        },
+        "output": [
+          "hbm:orbital_assembly_singularity",
+          1,
+          0
+        ],
+        "chance": 25,
+        "reclaim": 100
       }
     ]
   },
@@ -2075,6 +2157,44 @@
           "file": "legacy/src/main/java/com/hbm/inventory/recipes/PrecAssRecipes.java",
           "line": 195
         }
+      },
+      {
+        "kind": "pair",
+        "recipe": {
+          "name": "precass.singularity",
+          "duration": 600,
+          "power": 20000,
+          "inputItem": [
+            [
+              "item",
+              "hbm:singularity_proto",
+              1,
+              0
+            ],
+            [
+              "tag",
+              "c:dusts/schrabidate",
+              32
+            ],
+            [
+              "tag",
+              "hbm:material_groups/resistant_alloy/plates/welded",
+              8
+            ],
+            [
+              "tag",
+              "hbm:wires/dense/bscco",
+              16
+            ]
+          ]
+        },
+        "output": [
+          "hbm:orbital_assembly_singularity",
+          1,
+          0
+        ],
+        "chance": 50,
+        "reclaim": 100
       }
     ]
   },
@@ -3448,6 +3568,50 @@
           "file": "legacy/src/main/java/com/hbm/inventory/recipes/PrecAssRecipes.java",
           "line": 195
         }
+      },
+      {
+        "kind": "pair",
+        "recipe": {
+          "name": "precass.singularity",
+          "duration": 600,
+          "power": 20000,
+          "inputItem": [
+            [
+              "item",
+              "hbm:singularity_proto",
+              1,
+              0
+            ],
+            [
+              "tag",
+              "c:dusts/schrabidate",
+              32
+            ],
+            [
+              "tag",
+              "hbm:material_groups/resistant_alloy/plates/welded",
+              16
+            ],
+            [
+              "tag",
+              "hbm:wires/dense/bscco",
+              16
+            ],
+            [
+              "item",
+              "hbm:item_expensive_degenerate_matter",
+              1,
+              0
+            ]
+          ]
+        },
+        "output": [
+          "hbm:orbital_assembly_singularity",
+          1,
+          0
+        ],
+        "chance": 25,
+        "reclaim": 100
       }
     ]
   }

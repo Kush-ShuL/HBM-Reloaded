@@ -20,7 +20,7 @@ public final class StructureWandItem extends Item {
     public StructureWandItem(){super(new Properties().stacksTo(1));}
     private static CompoundTag data(ItemStack stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();}
     @Override public InteractionResult useOn(UseOnContext context){
-        var player=context.getPlayer();if(player==null)return InteractionResult.PASS;var level=context.getLevel();var pos=context.getClickedPos();var stack=context.getItemInHand();var tag=data(stack);
+        var player=context.getPlayer();if(player==null || !player.isCreative())return InteractionResult.PASS;var level=context.getLevel();var pos=context.getClickedPos();var stack=context.getItemInHand();var tag=data(stack);
         if(player.isShiftKeyDown()){
             try{var key=StructureBlacklist.capture(level.getBlockState(pos));var keys=StructureBlacklist.read(tag);boolean removed=keys.remove(key);if(!removed)keys.add(key);StructureBlacklist.write(tag,keys);if(level.isClientSide)player.displayClientMessage(Component.translatable(removed?"message.hbm.structure_wand.removed":"message.hbm.structure_wand.added",key.actual().getName()),false);}catch(IllegalArgumentException error){if(level.isClientSide)player.displayClientMessage(Component.literal(error.getMessage()).withStyle(ChatFormatting.RED),false);}
         }else{

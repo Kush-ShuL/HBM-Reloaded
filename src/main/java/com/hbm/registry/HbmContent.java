@@ -371,7 +371,6 @@ public final class HbmContent {
                     stacks.addAll(com.hbm.block.oilplant.OilBotanyContent.creativeStacks(tab));
                     stacks.addAll(com.hbm.machine.oilextraction.OilExtractionContent.creativeStacks(tab));
                     stacks.addAll(com.hbm.weapon.artillery.ArtilleryAmmoContent.creativeStacks(tab));
-                    stacks.addAll(com.hbm.item.singularity.refinement.SingularityRefinementContent.creativeStacks(tab));
                     stacks.addAll(com.hbm.world.structure.forest.ForestFixtureContent.creativeStacks(tab));
                     stacks.addAll(com.hbm.machine.turret.TurretContent.creativeStacks(tab));
                     stacks.addAll(com.hbm.machine.annihilator.AnnihilatorContent.creativeStacks(tab));

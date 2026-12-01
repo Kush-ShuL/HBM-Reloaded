@@ -25,7 +25,8 @@ NONE(			"null",								"null",				null,														null,																						
 		MICROWAVE(		"Microwave",						"Microwave",		"OC Compatibility and massive RBMK/packet optimizations",	"they call me the food heater$john optimization",													true,	"BOARD_CONVERTER"),
 		PEEP(			"Peep",								"LePeeperSauvage",	"Coilgun, Leadburster and Congo Lake models, BDCL QC",		"Fluffy ears can't hide in ash, nor snow.",															true,	"CARD_BOARD"),
 		MELLOW(			"MELLOWARPEGGIATION",				"Mellow",			"NBT Structures, industrial lighting, animation tools",		"Make something cool now, ask for permission later.",												true,	"CARD_PROCESSOR"),
-		ABEL(			"Abel1502", 						"Abel1502", 		"Abilities GUI, optimizations and many QoL improvements", 	"NANTO SUBARASHII",																				true,	"CPU_REGISTER");
+		ABEL(			"Abel1502", 						"Abel1502", 		"Abilities GUI, optimizations and many QoL improvements", 	"NANTO SUBARASHII",																				true,	"CPU_REGISTER"),
+		WOLF("Wolf", "WolfEclipses", "Multiblock placement overlay, QMAW pages,$and various GUI and QoL Improvements", "I <3 Lappland", true, "GRAPHICAL_CARD");
     public final String name,label,contribution,inscription,scrap;
     public final boolean skinLayers;
     BobbleType(String name,String label,String contribution,String inscription,boolean layers,String scrap){this.name=name;this.label=label;this.contribution=contribution;this.inscription=inscription;this.skinLayers=layers;this.scrap=scrap;}

@@ -548,6 +548,40 @@
       "ready": true,
       "table": "hbm:structure/pool_black_slab"
     },
+    "TEMPORARY_GLUNCH_BEYOND_BLACK_ROOM_ITEM_POOL": {
+      "name": "TEMPORARY_GLUNCH_BEYOND_BLACK_ROOM_ITEM_POOL",
+      "entries": [
+        {
+          "stack": {
+            "id": "hbm:item_secret_aberrator",
+            "count": 1
+          },
+          "minimum": 2,
+          "maximum": 2,
+          "weight": 10
+        },
+        {
+          "stack": {
+            "id": "hbm:item_secret_folly",
+            "count": 1
+          },
+          "minimum": 2,
+          "maximum": 2,
+          "weight": 10
+        },
+        {
+          "stack": {
+            "id": "hbm:blueprint_folder_secret",
+            "count": 1
+          },
+          "minimum": 1,
+          "maximum": 1,
+          "weight": 10
+        }
+      ],
+      "ready": true,
+      "table": "hbm:structure/temporary_glunch_beyond_black_room_item_pool"
+    },
     "POOL_BLACK_PART": {
       "name": "POOL_BLACK_PART",
       "source": "legacy/src/main/java/com/hbm/itempool/ItemPoolsRedRoom.java",

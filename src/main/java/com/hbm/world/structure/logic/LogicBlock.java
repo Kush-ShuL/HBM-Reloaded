@@ -16,7 +16,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** Visible source runtime host remains a full colliding opaque stone cube, even when its icons are disguised. */
 public class LogicBlock extends BaseEntityBlock {
-    public LogicBlock() { this(Properties.of().mapColor(MapColor.STONE).strength(0,0).requiresCorrectToolForDrops()); }
+    public LogicBlock() { this(Properties.of().mapColor(MapColor.STONE).strength(0,0).noLootTable().requiresCorrectToolForDrops()); }
     protected LogicBlock(Properties properties) { super(properties); }
     @Override protected MapCodec<? extends LogicBlock> codec() { return simpleCodec(LogicBlock::new); }
     @Override protected RenderShape getRenderShape(BlockState state) { return RenderShape.MODEL; }

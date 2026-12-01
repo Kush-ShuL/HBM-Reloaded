@@ -1,0 +1,57 @@
+{
+  "type": "hbm:assembly",
+  "name": "ass.trackingradar",
+  "duration": 200,
+  "power": 2500,
+  "order": 353,
+  "output_items": [
+    {
+      "pool": [
+        {
+          "stack": {
+            "id": "hbm:machine_tracking_radar",
+            "count": 1
+          }
+        }
+      ]
+    }
+  ],
+  "input_items": [
+    {
+      "ingredient": {
+        "tag": "hbm:concrete"
+      },
+      "count": 32
+    },
+    {
+      "ingredient": {
+        "tag": "hbm:material_groups/resistant_alloy/plates/cast"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "tag": "hbm:gun_parts/mechanisms/weapon_steel"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "hbm:magnetron"
+      },
+      "count": 16
+    },
+    {
+      "ingredient": {
+        "item": "hbm:circuit_controller"
+      },
+      "count": 3
+    },
+    {
+      "ingredient": {
+        "item": "hbm:drive_disk_flightdata_processed"
+      },
+      "count": 1
+    }
+  ]
+}

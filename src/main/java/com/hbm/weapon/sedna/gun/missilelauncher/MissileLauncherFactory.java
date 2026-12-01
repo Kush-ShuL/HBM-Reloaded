@@ -4,6 +4,7 @@ import com.hbm.weapon.sedna.gun.*;
 import com.hbm.weapon.sedna.gun.ItemGunBaseNT.*;
 import com.hbm.weapon.sedna.gun.factory.Lego;
 import com.hbm.weapon.sedna.gun.mags.MagazineSingleReload;
+import com.hbm.weapon.sedna.gun.mags.MagazineFullReload;
 import com.hbm.weapon.sedna.gun.pistols.PistolAmmo;
 import com.hbm.weapon.sedna.gun.stinger.ItemGunStinger;
 import com.hbm.client.animation.bus.*;
@@ -17,15 +18,28 @@ public final class MissileLauncherFactory {
   .rec(new Receiver(0).dmg(MissileLauncherSettings.DAMAGE).spreadHipfire(0F).delay(5).reload(48).jam(33)
    .sound("hbm:weapon.rpgShoot",1F,1F).mag(new MagazineSingleReload(0,1).addConfigs(MissileLauncherBullets.ROCKETS))
    .offset(1,-.0625*1.5,-.1875D).setupStandardFire().recoil((stack,ctx)->{}))
-  .setupStandardConfiguration().pp((stack,ctx)->{
-   if(ItemGunBaseNT.getIsAiming(stack)){
-    int target=ItemGunStinger.getLockonTarget(ctx.getPlayer(),150D,20D);
-    if(target!=-1){ItemGunBaseNT.setLockonTarget(stack,target);ItemGunBaseNT.setIsLockedOn(stack,true);}
-   }
-   Lego.LAMBDA_STANDARD_CLICK_PRIMARY.accept(stack,ctx);
-   ItemGunBaseNT.setIsLockedOn(stack,false);
-  }).anim(LAMBDA_MISSILE_LAUNCHER_ANIMS).orchestra(MissileLauncherFactory::orchestra))
+  .setupStandardConfiguration().pp(MissileLauncherFactory::fire)
+  .anim(LAMBDA_MISSILE_LAUNCHER_ANIMS).orchestra(MissileLauncherFactory::orchestra))
   .setDefaultAmmo(PistolAmmo.ROCKET_HEAT,5);}
+
+ public static ItemGunBaseNT laser() {
+  return new ItemGunBaseNT(WeaponQuality.CORRUPTED, new GunConfig()
+    .dura(50000).draw(20).inspect(40).crosshair(Crosshair.L_CIRCUMFLEX).hideCrosshair(false)
+    .rec(new Receiver(0).dmg(MissileLauncherSettings.LASER_DAMAGE).spreadHipfire(0F).delay(20).reload(48).jam(33)
+      .sound("hbm:weapon.rpgShoot",1F,2F).mag(new MagazineFullReload(0,20).addConfigs(MissileLauncherBullets.LASER))
+      .offset(1,-.0625*1.5,-.1875D).setupStandardFire().recoil((stack,ctx)->{}))
+    .setupStandardConfiguration().pp(MissileLauncherFactory::fire)
+    .anim(LAMBDA_MISSILE_LAUNCHER_ANIMS).orchestra(MissileLauncherFactory::orchestra));
+ }
+
+ private static void fire(ItemStack stack, LambdaContext ctx) {
+  if (ItemGunBaseNT.getIsAiming(stack)) {
+   int target=ItemGunStinger.getLockonTarget(ctx.getPlayer(),150D,20D);
+   if(target!=-1){ItemGunBaseNT.setLockonTarget(stack,target);ItemGunBaseNT.setIsLockedOn(stack,true);}
+  }
+  Lego.LAMBDA_STANDARD_CLICK_PRIMARY.accept(stack,ctx);
+  ItemGunBaseNT.setIsLockedOn(stack,false);
+ }
  private static void orchestra(ItemStack stack,LambdaContext ctx){
   if(ctx.entity.level().isClientSide)return;
   var type=ItemGunBaseNT.getLastAnim(stack,ctx.configIndex);int timer=ItemGunBaseNT.getAnimTimer(stack,ctx.configIndex);

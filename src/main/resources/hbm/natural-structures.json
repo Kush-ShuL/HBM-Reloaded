@@ -16,6 +16,21 @@
       "sourceLine": 51
     },
     {
+      "name": "altar",
+      "condition": "biome.heightVariation <= 0.05F && !isWaterBiome(biome)",
+      "weight": 2,
+      "weightKey": "altarSpawnWeight",
+      "ruinToggle": false,
+      "oceanToggle": false,
+      "template": "altar",
+      "heightOffset": -1,
+      "conform": false,
+      "minHeight": 1,
+      "maxHeight": 128,
+      "available": true,
+      "sourceLine": 57
+    },
+    {
       "name": "features",
       "condition": "!isWaterBiome(biome)",
       "weight": 50,

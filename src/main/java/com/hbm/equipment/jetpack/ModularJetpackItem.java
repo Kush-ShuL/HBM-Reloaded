@@ -33,6 +33,7 @@ public final class ModularJetpackItem extends ArmorModItem implements FillableIt
         var data=stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();
         var parts=data.getCompound(PARTS);parts.putBoolean(part.id(),installed);data.put(PARTS,parts);
         stack.set(DataComponents.CUSTOM_DATA,CustomData.of(data));
+        if (!mode(stack).supported(stack)) setMode(stack, Mode.TILT_CONTROLS);
     }
     public static Part getInstalledTank(ItemStack stack) {
         for(var part:new Part[]{Part.TANK_JETFUEL,Part.TANK_KEROSENE,Part.TANK_COALGAS})if(isPartInstalled(stack,part))return part;
@@ -86,28 +87,93 @@ public final class ModularJetpackItem extends ArmorModItem implements FillableIt
     @Override public void modUpdate(LivingEntity entity,ItemStack armor) {
         if(!(entity instanceof Player player))return;
         var stack=ArmorModStorage.pryMod(armor,ArmorModStorage.CHEST,player.level().registryAccess());
-        if(stack.getItem()==this)armorTick(player,stack);
-    }
-    public static void armorTick(Player player,ItemStack stack) {
-        var model=getInstalledFlightModel(stack);var velocity=player.getDeltaMovement();
-        boolean active=canOperate(stack)&&JetpackNetwork.enabled(player)&&JetpackNetwork.jump(player);
-        if(active){
-            var direction=model==Part.STABILIZER?new Vec3(0,1,0):heading(player,model==Part.WINGS);
-            velocity=velocity.add(direction.scale(getInstalledThruster(stack).velocity));
+        if (stack.getItem() == this) {
+            int before = getFuel(stack);
+            armorTick(player, stack);
+            if (before != getFuel(stack)) ArmorModStorage.applyMod(armor, stack, player.level().registryAccess());
         }
-        if(model==Part.WINGS&&!player.onGround()){
-            double speed=velocity.length(),glide=Math.clamp((speed-.2)/2,0,1);
-            var direction = heading(player, true);
+    }
+
+    private enum Mode {
+        TILT_CONTROLS, TILT_HOVER, STABILIZER_HOVER, STABILIZER, POWERED_GLIDER, GLIDE;
+        boolean supported(ItemStack stack) {
+            return switch (this) {
+                case STABILIZER, STABILIZER_HOVER -> getInstalledFlightModel(stack) == Part.STABILIZER;
+                case POWERED_GLIDER, GLIDE -> getInstalledFlightModel(stack) == Part.WINGS;
+                default -> true;
+            };
+        }
+    }
+    private static Mode mode(ItemStack stack) {
+        int id = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getInt("mode");
+        return id >= 0 && id < Mode.values().length ? Mode.values()[id] : Mode.TILT_CONTROLS;
+    }
+    private static void setMode(ItemStack stack, Mode mode) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt("mode", mode.ordinal()));
+    }
+    static void cycleMode(Player player) {
+        var chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        boolean attached = !(chest.getItem() instanceof ModularJetpackItem);
+        var pack = attached ? ArmorModStorage.pryMod(chest, ArmorModStorage.CHEST, player.level().registryAccess()) : chest;
+        if (!(pack.getItem() instanceof ModularJetpackItem)) {
+            player.displayClientMessage(Component.translatable("message.hbm.jetpack.missing").withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        var modes = Mode.values();
+        int index = mode(pack).ordinal();
+        do { index = (index + 1) % modes.length; } while (!modes[index].supported(pack));
+        var next = modes[index];
+        setMode(pack, next);
+        if (attached) ArmorModStorage.applyMod(chest, pack, player.level().registryAccess());
+        player.displayClientMessage(Component.translatable("message.hbm.jetpack.mode",
+                Component.translatable("jetpack.hbm." + next.name().toLowerCase(java.util.Locale.ROOT))).withStyle(ChatFormatting.YELLOW), true);
+    }
+    public static void armorTick(Player player, ItemStack stack) {
+        if (player.isPassenger() || !JetpackNetwork.enabled(player)) return;
+        JetpackRuntime.resetFlight(player);
+        var mode = mode(stack);
+        var velocity = player.getDeltaMovement();
+        boolean hover = mode == Mode.STABILIZER_HOVER || mode == Mode.TILT_HOVER;
+        boolean wings = mode == Mode.POWERED_GLIDER || mode == Mode.GLIDE;
+        boolean powered = JetpackNetwork.jump(player);
+        boolean hasFuel = getFuel(stack) > 0;
+        boolean thrust = switch (mode) {
+            case TILT_HOVER, STABILIZER_HOVER -> hasFuel && !player.onGround();
+            case STABILIZER -> powered;
+            case TILT_CONTROLS, POWERED_GLIDER -> hasFuel && powered;
+            case GLIDE -> false;
+        };
+        if (thrust) {
+            var thruster = getInstalledThruster(stack);
+            var tank = getInstalledTank(stack);
+            double speed = thruster == null || tank == null ? 0 : thruster.velocity * tank.velocity;
+            float pitch = player.getXRot();
+            if (mode == Mode.TILT_HOVER) pitch = Math.clamp(pitch, -10F, 10F);
+            var direction = mode == Mode.STABILIZER || mode == Mode.STABILIZER_HOVER ? new Vec3(0, 1, 0)
+                    : heading(player, pitch + (wings ? 90 : 0));
+            velocity = velocity.add(direction.x * speed, powered ? direction.y * speed : 0, direction.z * speed);
+            if (hover && (!player.isShiftKeyDown() || velocity.y < -.3)) {
+                double y = velocity.y;
+                y = y < -1 ? y + .2 : y < -.1 ? y + .1 : Math.max(0, y);
+                velocity = new Vec3(velocity.x, y, velocity.z);
+                if (y == 0) {
+                    var input = new Vec3(player.xxa, 0, player.zza).yRot((float)Math.toRadians(-player.getYRot()));
+                    velocity = velocity.add(input.scale(.05));
+                }
+            }
+            if (hasFuel && !player.level().isClientSide) setFuel(stack, getFuel(stack) - 1);
+        }
+        if (wings) {
+            var direction = player.getLookAngle();
+            double speed = velocity.length(), glide = Math.clamp((speed - .2) / 2, 0, 1);
             velocity = velocity.scale(1 - glide).add(direction.scale(speed * glide));
-            double verticalDrag = .95 + Math.max(direction.y, 0) * .15;
-            velocity = velocity.multiply(1 / .95, 1 / verticalDrag, 1 / .95);
+            velocity = velocity.multiply(1 / .95, 1 / (.95 + Math.max(direction.y, 0) * .15), 1 / .95);
         }
         player.setDeltaMovement(velocity);
-        if(active||model==Part.WINGS&&!player.onGround())JetpackRuntime.resetFlight(player);
+        if (velocity.y > -.2) player.fallDistance = 0;
     }
-    private static Vec3 heading(Player player,boolean wings) {
-        double pitch=Math.toRadians(-player.getXRot()-(wings?90:0)),yaw=Math.toRadians(-player.getYRot()+90);
-        double x=Math.sin(pitch);
-        return new Vec3(x*Math.cos(yaw),Math.cos(pitch),-x*Math.sin(yaw));
+
+    private static Vec3 heading(Player player, float pitch) {
+        return Vec3.directionFromRotation(pitch - 90, player.getYRot());
     }
 }

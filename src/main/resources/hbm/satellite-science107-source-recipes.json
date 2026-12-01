@@ -22,6 +22,29 @@
           ]
         ]
       ]
+    },
+    {
+      "name": "space.singularity",
+      "duration": 6000,
+      "power": 0,
+      "inputItem": [
+        [
+          "item",
+          "hbm:orbital_assembly_singularity",
+          1,
+          0
+        ]
+      ],
+      "outputItem": [
+        [
+          "single",
+          [
+            "hbm:singularity",
+            1,
+            0
+          ]
+        ]
+      ]
     }
   ]
 }

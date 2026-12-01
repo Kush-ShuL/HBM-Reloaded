@@ -21,7 +21,8 @@ import org.lwjgl.glfw.GLFW;
 @EventBusSubscriber(modid = "hbm", value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class JetpackClient {
     public static final KeyMapping TOGGLE = new KeyMapping("hbm.key.toggleBack", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, "key.categories.hbm");
-    @SubscribeEvent public static void keys(RegisterKeyMappingsEvent event) { event.register(TOGGLE); }
+    public static final KeyMapping CYCLE = new KeyMapping("hbm.key.cycleJetpack", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F, "key.categories.hbm");
+    @SubscribeEvent public static void keys(RegisterKeyMappingsEvent event) { event.register(TOGGLE); event.register(CYCLE); }
     @SubscribeEvent public static void extensions(RegisterClientExtensionsEvent event) {
         var extension=new net.neoforged.neoforge.client.extensions.common.IClientItemExtensions() {
             private ModularJetpackRenderer renderer;
@@ -55,6 +56,7 @@ public final class JetpackClient {
             var mc = Minecraft.getInstance();
             if (mc.player == null || mc.level == null) { reset(); return; }
             if (previous != mc.player) { reset(); previous = mc.player; }
+            while (CYCLE.consumeClick()) if (mc.screen == null) PacketDistributor.sendToServer(new JetpackNetwork.Cycle());
             boolean nextJump = mc.screen == null && mc.options.keyJump.isDown(), nextToggle = mc.screen == null && TOGGLE.isDown();
             if (nextJump != jump || nextToggle != toggle) {
                 jump = nextJump; toggle = nextToggle; JetpackNetwork.localKeys(mc.player, jump, toggle);
