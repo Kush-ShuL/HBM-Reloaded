@@ -30,7 +30,7 @@ public final class RadioRelayJadePlugin implements IWailaPlugin {
             if (accessor.getBlockEntity() instanceof RadioRelayEntity relay) {
                 var data = new CompoundTag();
                 data.putString("channel", relay.channel);
-                data.putDouble("signal", relay.lastState);
+                data.putString("signal", relay.lastState);
                 tag.put("hbm:radio_relay", data);
             }
         }
@@ -40,7 +40,7 @@ public final class RadioRelayJadePlugin implements IWailaPlugin {
             if (!accessor.getServerData().contains("hbm:radio_relay")) return;
             var data = accessor.getServerData().getCompound("hbm:radio_relay");
             if (!data.getString("channel").isEmpty()) tooltip.add(Component.translatable("jade.hbm.rtty.frequency", data.getString("channel")).withStyle(ChatFormatting.AQUA));
-            tooltip.add(Component.translatable("jade.hbm.rtty.signal", data.getDouble("signal")).withStyle(ChatFormatting.RED));
+            tooltip.add(Component.translatable("jade.hbm.rtty.signal", data.getString("signal")).withStyle(ChatFormatting.RED));
         }
     }
 }

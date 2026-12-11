@@ -12,7 +12,7 @@ public final class FelSound {
   final FelBlockEntity machine;final State state;int keepAlive;
   Loop(FelBlockEntity machine,State state){super(HbmSounds.get("block.fel"),SoundSource.BLOCKS,RandomSource.create());this.machine=machine;this.state=state;var pos=machine.getBlockPos();x=pos.getX();y=pos.getY();z=pos.getZ();looping=true;attenuation=Attenuation.NONE;update();}
   void update(){var player=Minecraft.getInstance().player;volume=2*(machine.isMuffled()?.1F:1)*(player==null?1:Math.max(0,1-(float)Math.sqrt(player.distanceToSqr(x,y,z))/10));pitch=(state.duration-10)/100F+.5F;}
-  @Override public void tick(){if(machine.isRemoved()||++keepAlive>20)finish();else update();}void finish(){stop();}
+  @Override public void tick(){if(machine.isRemoved()||++keepAlive>10)finish();else update();}void finish(){stop();}
  }
  private FelSound(){}
 }

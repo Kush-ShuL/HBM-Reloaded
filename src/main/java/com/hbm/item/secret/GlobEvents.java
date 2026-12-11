@@ -66,11 +66,18 @@ public final class GlobEvents {
         private static int load() {
             var file = FMLPaths.CONFIGDIR.get().resolve("identity");
             try {
-                if (Files.isRegularFile(file)) return Math.clamp(Integer.parseInt(Files.readString(file).trim()), 0, 65535);
+                if (Files.isRegularFile(file)) {
+                    try {
+                        int previous = Integer.parseInt(Files.readString(file).trim());
+                        if (previous != -1) return Math.clamp(previous, 0, 65535);
+                    } catch (NumberFormatException ignored) {
+                        // Regenerate malformed legacy IDs.
+                    }
+                }
                 int id = ThreadLocalRandom.current().nextInt(65536);
                 Files.writeString(file, Integer.toString(id));
                 return id;
-            } catch (IOException | NumberFormatException e) {
+            } catch (IOException e) {
                 return 666;
             }
         }

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " C ",
+    "GTG"
+  ],
+  "key": {
+    "C": {
+      "tag": "hbm:pipes/rubber"
+    },
+    "G": {
+      "tag": "c:plates/weapon_steel"
+    },
+    "T": {
+      "item": "hbm:gas_empty"
+    }
+  },
+  "result": {
+    "id": "hbm:jetpack_part_tank_kerosene"
+  }
+}

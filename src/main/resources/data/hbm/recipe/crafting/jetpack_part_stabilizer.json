@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "G G",
+    "MEM",
+    "P P"
+  ],
+  "key": {
+    "G": {
+      "tag": "c:plates/gun_metal"
+    },
+    "M": {
+      "item": "hbm:motor"
+    },
+    "E": {
+      "tag": "hbm:gun_parts/mechanisms/gun_metal"
+    },
+    "P": {
+      "tag": "hbm:pipes/steel"
+    }
+  },
+  "result": {
+    "id": "hbm:jetpack_part_stabilizer"
+  }
+}

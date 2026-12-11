@@ -1,0 +1,47 @@
+{
+  "type": "hbm:plasma_forge",
+  "name": "plsm.dfccorewormhole",
+  "duration": 1200,
+  "power": 10000000,
+  "ignition_temp": 50000000,
+  "order": 47,
+  "output_items": [
+    {
+      "pool": [
+        {
+          "stack": {
+            "id": "hbm:ams_core_wormhole",
+            "count": 1
+          }
+        }
+      ]
+    }
+  ],
+  "input_items": [
+    {
+      "ingredient": {
+        "item": "hbm:black_hole"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "hbm:wires/dense/schrabidate"
+      },
+      "count": 32
+    },
+    {
+      "ingredient": {
+        "item": "hbm:plate_dineutronium"
+      },
+      "count": 16
+    }
+  ],
+  "input_fluids": [
+    {
+      "type": "ASCHRAB",
+      "amount": 16000,
+      "pressure": 0
+    }
+  ]
+}

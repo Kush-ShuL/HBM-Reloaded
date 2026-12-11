@@ -47,7 +47,7 @@ public class EntityBulletBeamBase extends Entity implements IEntityWithComplexSp
     @Override public void tick(){if(config==null)config=getBulletConfig();if(config==null){discard();return;}if(config.onUpdate!=null)config.onUpdate.accept(this);super.tick();if(!level().isClientSide&&tickCount>config.expires)discard();}
     protected void performHitscan(){
         Vec3 start=position(),end=start.add(headingX,headingY,headingZ);HitResult impact=null;
-        if(!isSpectral()){var block=level().clip(new ClipContext(start,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this));if(block.getType()!=HitResult.Type.MISS)impact=block;}
+        if(!isSpectral()){var block=BulletBlockClip.clip(this,start,end);if(block.getType()!=HitResult.Type.MISS)impact=block;}
         start=position();end=start.add(headingX,headingY,headingZ);if(impact!=null)end=impact.getLocation();
         if(!level().isClientSide&&doesImpactEntities()){
             List<Entity> candidates=level().getEntities(this,getBoundingBox().expandTowards(headingX,headingY,headingZ).inflate(1));

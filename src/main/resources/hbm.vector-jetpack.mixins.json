@@ -6,6 +6,7 @@
   "mixins": [
     "JetpackFlightAccess"
   ],
+  "client": ["ModularJetpackPoseMixin"],
   "injectors": {
     "defaultRequire": 1
   }

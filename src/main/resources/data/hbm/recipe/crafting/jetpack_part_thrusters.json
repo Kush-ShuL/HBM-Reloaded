@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "S S",
+    "MPM",
+    "T T"
+  ],
+  "key": {
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "M": {
+      "item": "hbm:motor"
+    },
+    "P": {
+      "tag": "hbm:pipes/copper"
+    },
+    "T": {
+      "item": "hbm:thruster_small"
+    }
+  },
+  "result": {
+    "id": "hbm:jetpack_part_thrusters"
+  }
+}

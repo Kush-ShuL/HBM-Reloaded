@@ -172,6 +172,7 @@ public final class GunClientEvents {
             }
         }
     }
+    public static boolean primaryDown() { return down(GunClient.PRIMARY); }
     private static boolean down(net.minecraft.client.KeyMapping mapping){var key=mapping.getKey();long window=Minecraft.getInstance().getWindow().getWindow();if(key.getValue()<0)return false;return key.getType()==InputConstants.Type.MOUSE?org.lwjgl.glfw.GLFW.glfwGetMouseButton(window,key.getValue())==org.lwjgl.glfw.GLFW.GLFW_PRESS:key.getType()==InputConstants.Type.KEYSYM?InputConstants.isKeyDown(window,key.getValue()):mapping.isDown();}
     private GunClientEvents(){}
 }

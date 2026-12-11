@@ -22,6 +22,9 @@ public class EntityBulletBaseMK4 extends EntityThrowableInterp implements IEntit
     public Entity lockonTarget;
     public EntityBulletBaseMK4(EntityType<? extends EntityBulletBaseMK4> type,Level level){super(type,level);}
     public EntityBulletBaseMK4(Level level){this(SednaProjectiles.BULLET.get(),level);}
+    @Override protected BlockHitResult clipBlocks(Vec3 start, Vec3 end) {
+        return BulletBlockClip.clip(this, start, end);
+    }
     @Override public int legacyTrackingRange(){return 250;}
     public EntityBulletBaseMK4(Level level,LivingEntity owner,BulletConfig config,float damage,float gunSpread,double x,double y,double z,double motionX,double motionY,double motionZ){
         this(level);thrower=owner;setBulletConfig(config);this.damage=damage;moveTo(x,y,z,0,0);setThrowableHeading(motionX,motionY,motionZ,1,config.spread+gunSpread);

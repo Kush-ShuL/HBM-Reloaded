@@ -13,8 +13,8 @@ import net.minecraft.world.level.Level;
 /** Each modular part has an independent registry ID rather than source metadata. */
 public final class JetpackPartItem extends Item {
     public enum Part {
-        TANK_COALGAS("COALGAS",1000,.75), TANK_KEROSENE("KEROSENE",2000,1), TANK_JETFUEL("KEROSENE_REFORM",4000,1.25),
-        EXTENSION_TANKS(null,6000), THRUSTERS(.1), THRUSTER_LARGE(.3), STABILIZER, WINGS;
+        TANK_COALGAS("COALGAS",2000,.75), TANK_KEROSENE("KEROSENE",4000,1), TANK_JETFUEL("KEROSENE_REFORM",8000,1.25),
+        EXTENSION_TANKS(null,12000), THRUSTERS(.1), THRUSTER_LARGE(.3), STABILIZER, WINGS, WINGS_LMG;
         public final String tankType;
         public final int tankSize;
         public final double velocity;
@@ -22,6 +22,7 @@ public final class JetpackPartItem extends Item {
         Part(String tankType,int tankSize){this(tankType,tankSize,0);}
         Part(double velocity){this(null,0,velocity);}
         Part(String tankType,int tankSize,double velocity){this.tankType=tankType;this.tankSize=tankSize;this.velocity=velocity;}
+        public boolean wings() { return this == WINGS || this == WINGS_LMG; }
         public String id(){return name().toLowerCase(Locale.ROOT);}
     }
     public final Part part;
@@ -35,7 +36,7 @@ public final class JetpackPartItem extends Item {
         if(!level.isClientSide){
             Part previous=part.tankType!=null?ModularJetpackItem.getInstalledTank(pack)
                     :part.velocity>0?ModularJetpackItem.getInstalledThruster(pack)
-                    :part==Part.STABILIZER||part==Part.WINGS?ModularJetpackItem.getInstalledFlightModel(pack):null;
+                    :part==Part.STABILIZER||part.wings()?ModularJetpackItem.getInstalledFlightModel(pack):null;
             if (part.tankType != null) ModularJetpackItem.setFuel(pack, 0);
             if(previous!=null){
                 if (!player.getAbilities().instabuild) {

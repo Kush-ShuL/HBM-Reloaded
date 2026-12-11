@@ -106,7 +106,7 @@ final class CableBakedModel extends BakedModelWrapper<BakedModel> {
             case PAINTABLE -> painted(out,state,random,data);
             case GAUGE -> {
                 CableQuads.cube(out,sprite("deco_red_copper"),0,0,0,1,1,1);
-                if (state != null) overlay(out,sprite("cable_gauge"),state.getValue(FacingCableBlock.FACING));
+                overlay(out,sprite("cable_gauge"),state == null ? Direction.SOUTH : state.getValue(FacingCableBlock.FACING));
             }
             case SWITCH, DETECTOR -> {
                 String name = kind == CableKind.SWITCH ? "cable_switch_" : "cable_detector_";

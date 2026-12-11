@@ -53,7 +53,7 @@ public abstract class EntityThrowableNT extends Entity implements TraceableEntit
         }
         if(!wasInGround||sourceVanillaThrowable()){
             if(!wasInGround)ticksInAir++;Vec3 position=position(),next=position.add(getDeltaMovement().scale(motionMult()));HitResult impact=null;
-            if(!isSpectral()){var block=level().clip(new ClipContext(position,next,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,this));if(block.getType()!=HitResult.Type.MISS)impact=block;}
+            if(!isSpectral()){var block=clipBlocks(position,next);if(block.getType()!=HitResult.Type.MISS)impact=block;}
             position=position();next=position.add(getDeltaMovement().scale(motionMult()));if(impact!=null)next=impact.getLocation();
             if(!level().isClientSide&&doesImpactEntities()){
                 Entity hitEntity=null;Vec3 hitPoint=null;double nearest=0;
@@ -74,6 +74,9 @@ public abstract class EntityThrowableNT extends Entity implements TraceableEntit
             if(pauseAfterImpact())return;
             continueSourceFlight();
         }
+    }
+    protected BlockHitResult clipBlocks(Vec3 start, Vec3 end) {
+        return level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
     }
     /** Default false: only a real descendant waiting for its source impact's FULL neighbours pauses this same flight step. */
     protected boolean pauseAfterImpact(){return false;}

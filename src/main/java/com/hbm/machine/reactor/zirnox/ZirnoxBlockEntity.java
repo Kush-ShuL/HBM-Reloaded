@@ -34,7 +34,10 @@ public final class ZirnoxBlockEntity extends ReactorInventory implements Standar
     public void setRedstonePowered(boolean powered){if(!powered&&redstonePowered)isOn=false;redstonePowered=powered;setChanged();}
     private void serverTick(ServerLevel server){
         checkFoundation(server);updatePorts(server);if(redstonePowered)isOn=true;output=0;
-        carbonDioxide.loadTank(24,26,slots);water.loadTank(25,27,slots);
+        carbonDioxide.loadTank(24,26,slots);
+        // Return containers left in the two water slots by older saves.
+        if (!slots[25].isEmpty()) net.minecraft.world.Containers.dropItemStack(server, worldPosition.getX()+.5, worldPosition.getY()+1, worldPosition.getZ()+.5, removeItemNoUpdate(25));
+        if (!slots[27].isEmpty()) net.minecraft.world.Containers.dropItemStack(server, worldPosition.getX()+.5, worldPosition.getY()+1, worldPosition.getZ()+.5, removeItemNoUpdate(27));
         if(isOn)for(int slot=0;slot<24;slot++){var stack=slots[slot];if(stack.isEmpty())continue;if(stack.getItem() instanceof ZirnoxRod)decay(slot);else {var source=net.minecraft.resources.ResourceLocation.parse("hbm:meteorite_sword_bred");var target=net.minecraft.resources.ResourceLocation.parse("hbm:meteorite_sword_irradiated");if(net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(source)&&net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(target)&&stack.is(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(source)))slots[slot]=new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(target));}}
         pressure=carbonDioxide.getFill()*2+(int)((float)heat*((float)carbonDioxide.getFill()/carbonDioxide.getMaxFill()));
         if(heat>0&&heat<MAX_HEAT){if(water.getFill()>0&&carbonDioxide.getFill()>0&&steam.getFill()<steam.getMaxFill()){generateSteam();heat-=(int)((float)heat*pressure/1000000F);}else heat-=10;if(server.getGameTime()%100==0)com.hbm.satellite.SatelliteRayEvents.reportEvent(server,worldPosition.getX(),worldPosition.getY(),worldPosition.getZ(),com.hbm.satellite.SatelliteRayEvents.RayEvent.INFO_NUCLEAR,200);}

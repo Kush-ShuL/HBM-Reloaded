@@ -23,7 +23,7 @@ public final class JetpackNetwork {
     // Entity equality compares numeric ids, shared by the integrated server and its client.
     // Keep each actual player's input separate; lifecycle hooks release these strong keys.
     private static final Map<Player, Keys> KEYS = Collections.synchronizedMap(new IdentityHashMap<>());
-    private static final class Keys { volatile boolean jump, toggle; }
+    private static final class Keys { volatile boolean jump, toggle, fire, gliding, thrust; }
     private static Keys keys(Player player) { synchronized (KEYS) { return KEYS.computeIfAbsent(player, ignored -> new Keys()); } }
     public static Consumer<State> CLIENT_STATE = state -> { };
     public static BiConsumer<Integer, Integer> CLIENT_EXHAUST = (player, mode) -> { };
@@ -34,6 +34,38 @@ public final class JetpackNetwork {
             out.writeBoolean(value.jump()); out.writeBoolean(value.toggle());
         }, in -> new Controls(in.readBoolean(), in.readBoolean()));
         @Override public Type<Controls> type() { return TYPE; }
+    }
+    public record WingTrigger(boolean held) implements CustomPacketPayload {
+        public static final Type<WingTrigger> TYPE = new Type<>(id("jetpack_wing_trigger"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, WingTrigger> CODEC =
+                StreamCodec.of((out, value) -> out.writeBoolean(value.held()), in -> new WingTrigger(in.readBoolean()));
+        @Override public Type<WingTrigger> type() { return TYPE; }
+    }
+    public record Flight(int playerId, boolean gliding, boolean thrust) implements CustomPacketPayload {
+        public static final Type<Flight> TYPE = new Type<>(id("modular_jetpack_flight"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Flight> CODEC = StreamCodec.of((out, value) -> {
+            out.writeVarInt(value.playerId()); out.writeBoolean(value.gliding()); out.writeBoolean(value.thrust());
+        }, in -> new Flight(in.readVarInt(), in.readBoolean(), in.readBoolean()));
+        @Override public Type<Flight> type() { return TYPE; }
+    }
+    public static boolean firing(Player player) { var keys = KEYS.get(player); return keys != null && keys.fire; }
+    public static boolean gliding(Player player) { var keys = KEYS.get(player); return keys != null && keys.gliding; }
+    public static boolean thrust(Player player) { var keys = KEYS.get(player); return keys != null && keys.thrust; }
+    static void setFlying(Player player, boolean gliding, boolean thrust) {
+        if (!(player instanceof ServerPlayer serverPlayer)) return;
+        var keys = keys(player);
+        if (keys.gliding == gliding && keys.thrust == thrust) return;
+        keys.gliding = gliding;
+        keys.thrust = thrust;
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(serverPlayer, new Flight(player.getId(),gliding,thrust));
+    }
+    private static void equipmentChanged(net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent event) {
+        if (event.getSlot() == net.minecraft.world.entity.EquipmentSlot.CHEST && event.getEntity() instanceof ServerPlayer player
+                && ModularJetpackItem.worn(player).isEmpty()) setFlying(player, false, false);
+    }
+    private static void tracking(PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof ServerPlayer observer && event.getTarget() instanceof Player target)
+            PacketDistributor.sendToPlayer(observer, new Flight(target.getId(),gliding(target),thrust(target)));
     }
     public record Cycle() implements CustomPacketPayload {
         public static final Type<Cycle> TYPE = new Type<>(id("cycle_modular_jetpack"));
@@ -70,6 +102,7 @@ public final class JetpackNetwork {
     public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         // A held toggle is not a new press when crossing a dimension boundary.
         keys(event.getEntity()).jump = false;
+        keys(event.getEntity()).fire = false;
         if (event.getEntity() instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, new State(enabled(player), false));
     }
     private static void logout(PlayerEvent.PlayerLoggedOutEvent event) { clearKeys(event.getEntity()); }
@@ -80,9 +113,20 @@ public final class JetpackNetwork {
         bus.addListener(JetpackNetwork::payloads);
         NeoForge.EVENT_BUS.addListener(JetpackNetwork::logout);
         NeoForge.EVENT_BUS.addListener(JetpackNetwork::stopped);
+        NeoForge.EVENT_BUS.addListener(JetpackNetwork::tracking);
+        NeoForge.EVENT_BUS.addListener(JetpackNetwork::equipmentChanged);
     }
     private static void payloads(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
+        registrar.playToServer(WingTrigger.TYPE, WingTrigger.CODEC, (packet, context) ->
+                context.enqueueWork(() -> keys(context.player()).fire = packet.held()));
+        registrar.playToClient(Flight.TYPE, Flight.CODEC, (packet, context) -> context.enqueueWork(() -> {
+            if (context.player().level().getEntity(packet.playerId()) instanceof Player target) {
+                var keys = keys(target);
+                keys.gliding = packet.gliding();
+                keys.thrust = packet.thrust();
+            }
+        }));
         registrar.playToServer(Cycle.TYPE, Cycle.CODEC, (packet, context) ->
                 context.enqueueWork(() -> ModularJetpackItem.cycleMode(context.player())));
         registrar.playToServer(Controls.TYPE, Controls.CODEC, (packet, context) -> context.enqueueWork(() -> {

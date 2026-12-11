@@ -54,7 +54,7 @@ public final class EntityMist extends Entity {
         }else for(int i=0;i<2;i++){var box=getBoundingBox();double x=box.minX+(random.nextDouble()-.5)*(box.maxX-box.minX),y=box.minY+random.nextDouble()*(box.maxY-box.minY),z=box.minZ+(random.nextDouble()-.5)*(box.maxZ-box.minZ);LegacyFluidEffects.tower(level(),x,y,z,new LegacyFluidEffects.Tower(.5F,.75F,2F,50+level().random.nextInt(10)).color(type.getColor()));}
     }
     private void affect(Entity entity,double intensity){HbmFluidType type=getTypeFluid();var living=entity instanceof LivingEntity alive?alive:null;
-        if(type.temperature>=100){LegacyEntityDamage.attackEntityFromIgnoreIFrame(entity,MistExposure.source(level(),"hbm:mist_hot"),.2F+(type.temperature-100)*.02F);if(type.temperature>=500)entity.igniteForSeconds(10);}
+        if(type.temperature>=100 && tickCount % 5 == 0){LegacyEntityDamage.attackEntityFromIgnoreIFrame(entity,MistExposure.source(level(),"hbm:mist_hot"),.2F+(type.temperature-100)*.02F);if(type.temperature>=500)entity.igniteForSeconds(10);}
         if(type.temperature< -20&&living!=null){LegacyEntityDamage.attackEntityFromIgnoreIFrame(living,MistExposure.source(level(),"hbm:mist_cold"),.2F+(type.temperature+20)*-.05F);living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,100,2));living.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN,100,4));}
         if(type.hasTrait("delicious")&&living!=null&&living.isAlive())living.heal(2F*(float)intensity);
         if(type.hasTrait(FluidTraits.Flammable.class)&&type.hasTrait("liquid")&&living!=null)MistExposure.setOil(living,200);

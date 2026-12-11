@@ -29,6 +29,7 @@ public final class JetpackClient {
             @Override public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() { if (renderer == null) renderer = new ModularJetpackRenderer(); return renderer; }
         };
         event.registerItem(extension, com.hbm.equipment.jetpack.VectorJetpackContent.MODULAR.get());
+        for (var holder : com.hbm.equipment.jetpack.VectorJetpackContent.PARTS.values()) event.registerItem(extension, holder.get());
     }
     @SubscribeEvent public static void layers(EntityRenderersEvent.AddLayers event) {
         for (var skin : event.getSkins()) { PlayerRenderer renderer = event.getSkin(skin); if (renderer != null) renderer.addLayer(new JetpackLayer(renderer)); }
@@ -46,10 +47,10 @@ public final class JetpackClient {
     @EventBusSubscriber(modid = "hbm", value = Dist.CLIENT)
     public static final class Keys {
         private static net.minecraft.client.player.LocalPlayer previous;
-        private static boolean jump, toggle;
+        private static boolean jump, toggle, fire;
         private static void reset() {
             if (previous != null) JetpackNetwork.clearKeys(previous);
-            previous = null; jump = toggle = false;
+            previous = null; jump = toggle = fire = false;
         }
         @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { reset(); }
         @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
@@ -57,6 +58,12 @@ public final class JetpackClient {
             if (mc.player == null || mc.level == null) { reset(); return; }
             if (previous != mc.player) { reset(); previous = mc.player; }
             while (CYCLE.consumeClick()) if (mc.screen == null) PacketDistributor.sendToServer(new JetpackNetwork.Cycle());
+            boolean nextFire = mc.screen == null && !com.hbm.equipment.jetpack.ModularJetpackItem.worn(mc.player).isEmpty()
+                    && com.hbm.client.weapon.pepperbox.GunClientEvents.primaryDown();
+            if (nextFire != fire) {
+                fire = nextFire;
+                PacketDistributor.sendToServer(new JetpackNetwork.WingTrigger(fire));
+            }
             boolean nextJump = mc.screen == null && mc.options.keyJump.isDown(), nextToggle = mc.screen == null && TOGGLE.isDown();
             if (nextJump != jump || nextToggle != toggle) {
                 jump = nextJump; toggle = nextToggle; JetpackNetwork.localKeys(mc.player, jump, toggle);

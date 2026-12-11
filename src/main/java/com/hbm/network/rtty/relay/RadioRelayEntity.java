@@ -17,10 +17,11 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class RadioRelayEntity extends BlockEntity {
     public boolean forceUpdate;
     public boolean polling;
+    public boolean concat;
     public String channel = "";
     public String expression = "";
     public CompoundTag variables = new CompoundTag();
-    public double lastState;
+    public String lastState = "";
 
     public RadioRelayEntity(BlockPos pos, BlockState state) { super(RadioRelayContent.ENTITY.get(), pos, state); }
 
@@ -44,12 +45,12 @@ public final class RadioRelayEntity extends BlockEntity {
         if (!update) return;
         forceUpdate = false;
         try {
-            lastState = Calculator.evaluateExpression(generateExpression());
-            RTTYSystem.broadcast(server, channel, Double.toString(lastState));
+            String value = generateExpression();
+            lastState = concat ? value : Double.toString(Calculator.evaluateExpression(value));
         } catch (RuntimeException invalidExpression) {
-            // Expressions are player input; an incomplete edit must not stop the server tick.
-            lastState = Double.NaN;
+            lastState = "0";
         }
+        RTTYSystem.broadcast(server, channel, lastState);
         setChanged();
         server.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
     }
@@ -94,6 +95,7 @@ public final class RadioRelayEntity extends BlockEntity {
 
     public void control(CompoundTag data) {
         if (data.contains("p")) { polling = data.getBoolean("p"); forceUpdate = true; }
+        if (data.contains("m") && concat != data.getBoolean("m")) { concat = data.getBoolean("m"); forceUpdate = true; }
         if (data.contains("e")) setExpression(data.getString("e"));
         if (data.contains("c")) setChannel(data.getString("c"));
         setChanged();
@@ -104,7 +106,8 @@ public final class RadioRelayEntity extends BlockEntity {
         tag.putBoolean("p", polling);
         tag.putString("c", channel);
         tag.putString("e", expression);
-        tag.putDouble("l", lastState);
+        tag.putBoolean("m", concat);
+        tag.putString("l", lastState);
         tag.put("v", variables.copy());
     }
 
@@ -112,7 +115,8 @@ public final class RadioRelayEntity extends BlockEntity {
         polling = tag.getBoolean("p");
         channel = tag.getString("c");
         expression = tag.getString("e");
-        lastState = tag.getDouble("l");
+        concat = tag.getBoolean("m");
+        lastState = tag.contains("l", net.minecraft.nbt.Tag.TAG_ANY_NUMERIC) ? Double.toString(tag.getDouble("l")) : tag.getString("l");
         variables = tag.getCompound("v").copy();
     }
 

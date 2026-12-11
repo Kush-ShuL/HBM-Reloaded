@@ -41,7 +41,8 @@ public final class ModularJetpackItem extends ArmorModItem implements FillableIt
     }
     public static Part getInstalledFlightModel(ItemStack stack) {
         if(isPartInstalled(stack,Part.STABILIZER))return Part.STABILIZER;
-        return isPartInstalled(stack,Part.WINGS)?Part.WINGS:null;
+        if (isPartInstalled(stack,Part.WINGS)) return Part.WINGS;
+        return isPartInstalled(stack,Part.WINGS_LMG) ? Part.WINGS_LMG : null;
     }
     public static Part getInstalledThruster(ItemStack stack) {
         if(isPartInstalled(stack,Part.THRUSTER_LARGE))return Part.THRUSTER_LARGE;
@@ -56,7 +57,15 @@ public final class ModularJetpackItem extends ArmorModItem implements FillableIt
         var tank=getInstalledTank(stack);
         return tank==null?0:tank.tankSize+(isPartInstalled(stack,Part.EXTENSION_TANKS)?Part.EXTENSION_TANKS.tankSize:0);
     }
-    public static boolean canOperate(ItemStack stack) { return getInstalledTank(stack)!=null&&getInstalledThruster(stack)!=null&&getFuel(stack)>0; }
+    // The native fluid interface and existing saves both use mB. Each tick costs a whole number of mB.
+    public static int fuelConsumption(ItemStack stack) {
+        var thruster = getInstalledThruster(stack);
+        return thruster == null ? 0 : thruster == Part.THRUSTER_LARGE ? 5 : 1;
+    }
+    public static boolean canOperate(ItemStack stack) {
+        int cost = fuelConsumption(stack);
+        return cost > 0 && getInstalledTank(stack) != null && getFuel(stack) >= cost;
+    }
     @Override public boolean acceptsFluid(HbmFluidType type,ItemStack stack) {
         var tank = getInstalledTank(stack);
         return tank != null && type == HbmFluids.fromName(tank.tankType);
@@ -88,9 +97,9 @@ public final class ModularJetpackItem extends ArmorModItem implements FillableIt
         if(!(entity instanceof Player player))return;
         var stack=ArmorModStorage.pryMod(armor,ArmorModStorage.CHEST,player.level().registryAccess());
         if (stack.getItem() == this) {
-            int before = getFuel(stack);
+            var before = stack.get(DataComponents.CUSTOM_DATA);
             armorTick(player, stack);
-            if (before != getFuel(stack)) ArmorModStorage.applyMod(armor, stack, player.level().registryAccess());
+            if (!java.util.Objects.equals(before, stack.get(DataComponents.CUSTOM_DATA))) ArmorModStorage.applyMod(armor, stack, player.level().registryAccess());
         }
     }
 
@@ -99,7 +108,7 @@ public final class ModularJetpackItem extends ArmorModItem implements FillableIt
         boolean supported(ItemStack stack) {
             return switch (this) {
                 case STABILIZER, STABILIZER_HOVER -> getInstalledFlightModel(stack) == Part.STABILIZER;
-                case POWERED_GLIDER, GLIDE -> getInstalledFlightModel(stack) == Part.WINGS;
+                case POWERED_GLIDER, GLIDE -> { var part = getInstalledFlightModel(stack); yield part != null && part.wings(); }
                 default -> true;
             };
         }
@@ -110,6 +119,21 @@ public final class ModularJetpackItem extends ArmorModItem implements FillableIt
     }
     private static void setMode(ItemStack stack, Mode mode) {
         CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt("mode", mode.ordinal()));
+    }
+    public static boolean stabilizedMode(ItemStack stack) {
+        var current = mode(stack);
+        return current == Mode.STABILIZER || current == Mode.STABILIZER_HOVER;
+    }
+    public static boolean gliderMode(ItemStack stack) {
+        var current = mode(stack);
+        return current == Mode.POWERED_GLIDER || current == Mode.GLIDE;
+    }
+    public static ItemStack worn(Player player) {
+        var chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (chest.getItem() instanceof ModularJetpackItem) return chest;
+        if (!ArmorModStorage.hasMods(chest)) return ItemStack.EMPTY;
+        var pack = ArmorModStorage.pryMod(chest, ArmorModStorage.CHEST, player.level().registryAccess());
+        return pack.getItem() instanceof ModularJetpackItem ? pack : ItemStack.EMPTY;
     }
     static void cycleMode(Player player) {
         var chest = player.getItemBySlot(EquipmentSlot.CHEST);
@@ -129,20 +153,27 @@ public final class ModularJetpackItem extends ArmorModItem implements FillableIt
                 Component.translatable("jetpack.hbm." + next.name().toLowerCase(java.util.Locale.ROOT))).withStyle(ChatFormatting.YELLOW), true);
     }
     public static void armorTick(Player player, ItemStack stack) {
-        if (player.isPassenger() || !JetpackNetwork.enabled(player)) return;
+        if (player.isPassenger() || !JetpackNetwork.enabled(player)) {
+            JetpackNetwork.setFlying(player, false, false);
+            return;
+        }
         JetpackRuntime.resetFlight(player);
         var mode = mode(stack);
         var velocity = player.getDeltaMovement();
         boolean hover = mode == Mode.STABILIZER_HOVER || mode == Mode.TILT_HOVER;
         boolean wings = mode == Mode.POWERED_GLIDER || mode == Mode.GLIDE;
         boolean powered = JetpackNetwork.jump(player);
-        boolean hasFuel = getFuel(stack) > 0;
+        boolean hasFuel = canOperate(stack);
         boolean thrust = switch (mode) {
             case TILT_HOVER, STABILIZER_HOVER -> hasFuel && !player.onGround();
-            case STABILIZER -> powered;
+            case STABILIZER -> hasFuel && powered;
             case TILT_CONTROLS, POWERED_GLIDER -> hasFuel && powered;
             case GLIDE -> false;
         };
+        boolean gliding = wings && !player.onGround() && !player.getAbilities().flying;
+        JetpackNetwork.setFlying(player, gliding, thrust);
+        if (!player.level().isClientSide && wings && getInstalledFlightModel(stack) == Part.WINGS_LMG && JetpackNetwork.firing(player))
+            fireWings(player, stack);
         if (thrust) {
             var thruster = getInstalledThruster(stack);
             var tank = getInstalledTank(stack);
@@ -161,9 +192,9 @@ public final class ModularJetpackItem extends ArmorModItem implements FillableIt
                     velocity = velocity.add(input.scale(.05));
                 }
             }
-            if (hasFuel && !player.level().isClientSide) setFuel(stack, getFuel(stack) - 1);
+            if (hasFuel && !player.level().isClientSide) setFuel(stack, getFuel(stack) - fuelConsumption(stack));
         }
-        if (wings) {
+        if (gliding) {
             var direction = player.getLookAngle();
             double speed = velocity.length(), glide = Math.clamp((speed - .2) / 2, 0, 1);
             velocity = velocity.scale(1 - glide).add(direction.scale(speed * glide));
@@ -173,6 +204,27 @@ public final class ModularJetpackItem extends ArmorModItem implements FillableIt
         if (velocity.y > -.2) player.fallDistance = 0;
     }
 
+    public static float flightTilt(float pitch, double speed) {
+        return (float) ((-pitch - 90) * Math.clamp(speed, .01, 1.5) / 1.5);
+    }
+    private static void fireWings(Player player, ItemStack pack) {
+        var level = player.level();
+        long now = level.getGameTime();
+        if (pack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getLong("nextWingShot") > now) return;
+        float yaw = (float) Math.toRadians(player.getYRot());
+        float pitch = (float) Math.toRadians(90 + flightTilt(player.getXRot(), player.getDeltaMovement().length()));
+        Vec3 offset = new Vec3(1.5,0,0).yRot(-yaw);
+        for (int side : new int[]{-1, 1}) {
+            var shot = new com.hbm.entity.projectile.EntityBulletBaseMK4(level,
+                    com.hbm.weapon.sedna.gun.rifle.RifleBallistics.r556_sp, 5, .01F, yaw, pitch);
+            shot.setThrower(player);
+            shot.setPos(player.getX()+side*offset.x, player.getY()+.75, player.getZ()+side*offset.z);
+            level.addFreshEntity(shot);
+        }
+        level.playSound(null,player.blockPosition(),com.hbm.registry.HbmSounds.get("weapon.fire.greasegun"),
+                net.minecraft.sounds.SoundSource.PLAYERS,1,.9F+player.getRandom().nextFloat()*.2F);
+        CustomData.update(DataComponents.CUSTOM_DATA,pack,tag -> tag.putLong("nextWingShot",now+10));
+    }
     private static Vec3 heading(Player player, float pitch) {
         return Vec3.directionFromRotation(pitch - 90, player.getYRot());
     }

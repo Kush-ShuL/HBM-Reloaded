@@ -902,9 +902,9 @@
   "desc.gui.rtg.pellets": "Accepted Pellets:",
   "desc.gui.rtg.pelletHeat": "%s (%s heat)",
   "desc.gui.rtg.pelletPower": "%s (%s HE/tick)",
-  "desc.gui.satdock.desc": "§bSat ID§r$Requires linked miner sat chip.$Cargo ship will land periodically to$deliver resources.",
-  "desc.gui.satlinker.chip": "§2Linking§r$The first slot will copy the satellite/chip's$frequency and paste it to the second slot.",
-  "desc.gui.satlinker.random": "§bSetup§r$The third slot will randomize the$satellite/chip's frequency.",
+  "desc.gui.satdock.desc": "§bСпутниковый ID§r$Требуется спутниковый ID-чип с подключённым$спутником.$Грузовой модуль доставки будет приземляться$сюда для доставки ресурсов.",
+  "desc.gui.satlinker.chip": "§bПривязка§r$Первый слот скопирует частоту спутника/чипа$и вставит значение во второй слот.",
+  "desc.gui.satlinker.random": "§2Настройка§r$В третьем слоте будет выбрана частота$спутника/чипа случайным образом.",
   "desc.gui.soyuz.cargo": "§4Грузовой режим$Сбрасывает груз на парашюте$по координатам целеуказателя.$Союз можно использовать повторно.",
   "desc.gui.soyuz.fueling": "Заправка",
   "desc.gui.soyuz.idle": "Простой",
@@ -11929,5 +11929,10 @@
   "item.hbm.grenade_filling_nuclear_demo": "Ядерный разрушающий гранатный заряд",
   "item.hbm.nugget_raw": "Самородок (%s) ",
   "item.hbm.weapon_mod_caliber_m357": "Комплект для переоборудования под .357 Магнум",
-  "item.hbm.weapon_mod_caliber_m44": "Комплект для переоборудования под .44 Магнум"
+  "item.hbm.weapon_mod_caliber_m44": "Комплект для переоборудования под .44 Магнум",
+  "gui.hbm.rtty.concat": "Объединять строки",
+  "gui.hbm.rtty.calculate": "Вычислять",
+  "gui.hbm.autocal.message.radio_shutdown": "Запрошено выключение по РпР",
+  "gui.hbm.autocal.message.suspended": "Приостановлено",
+  "item.hbm.jetpack_part_wings_lmg": "Планирующие крылья реактивного ранца (пулемёты)"
 }

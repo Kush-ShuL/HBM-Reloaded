@@ -53,10 +53,12 @@ public final class RadioRelayScreen extends LegacyScreen {
     public void render(GuiGraphics graphics, int x, int y, float partialTick) {
         renderBackground(graphics, x, y, partialTick);
         graphics.blit(TEXTURE, left, top, 0F, 0F, 256, 78, 256, 256);
+        if (relay.concat) graphics.blit(TEXTURE, left + 137, top + 17, 18F, 78F, 18, 18, 256, 256);
         if (relay.polling) graphics.blit(TEXTURE, left + 173, top + 17, 0F, 78F, 18, 18, 256, 256);
         frequency.render(graphics, x, y, partialTick);
         expression.render(graphics, x, y, partialTick);
         graphics.drawString(font, title, left + 128 - font.width(title) / 2, top + 6, 4210752, false);
+        if (button(x, y, 137)) graphics.renderTooltip(font, Component.translatable(relay.concat ? "gui.hbm.rtty.concat" : "gui.hbm.rtty.calculate"), x, y);
         if (button(x, y, 173)) graphics.renderTooltip(font, Component.translatable(relay.polling ? "gui.hbm.rtty.polling" : "gui.hbm.rtty.state_change"), x, y);
         if (button(x, y, 209)) graphics.renderTooltip(font, Component.translatable("gui.hbm.radio.save_settings"), x, y);
     }
@@ -67,6 +69,7 @@ public final class RadioRelayScreen extends LegacyScreen {
         handled = expression.mouseClicked(x, y, button) || handled;
         setFocused(frequency.isFocused() ? frequency : expression.isFocused() ? expression : null);
         var data = new CompoundTag();
+        if (button(x, y, 137)) data.putBoolean("m", !relay.concat);
         if (button(x, y, 173)) data.putBoolean("p", !relay.polling);
         if (button(x, y, 209)) {
             data.putString("c", frequency.getValue());

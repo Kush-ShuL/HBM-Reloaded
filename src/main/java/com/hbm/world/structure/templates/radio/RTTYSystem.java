@@ -52,6 +52,11 @@ public class RTTYSystem {
 	/** Returns the RTTY channel with that name, or null */
 	public static RTTYChannel listen(Level world, String channelName) {
 		RTTYChannel channel = broadcast.get(new Key(world, channelName));
+		if (channel != null && world instanceof ServerLevel && channel.timeStamp >= world.getGameTime() - 1
+				&& "ping".equalsIgnoreCase(String.valueOf(channel.signal))
+				&& com.hbm.network.rtty.autocal.AutocalConfig.ROR_ALLOW_PING.get()) {
+			broadcast(world, channelName, "pong");
+		}
 		return channel;
 	}
 	

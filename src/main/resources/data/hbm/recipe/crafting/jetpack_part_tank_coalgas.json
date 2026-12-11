@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " C ",
+    "GTG"
+  ],
+  "key": {
+    "C": {
+      "tag": "hbm:pipes/copper"
+    },
+    "G": {
+      "tag": "c:plates/gun_metal"
+    },
+    "T": {
+      "item": "hbm:gas_empty"
+    }
+  },
+  "result": {
+    "id": "hbm:jetpack_part_tank_coalgas"
+  }
+}
