@@ -35,6 +35,8 @@ public final class ClientSettingsAccess {
         bind(values, "weapons", GunClientSettings.SPEC, "viewmodel.useCameraFov", "viewmodel.visualRecoilEnabled", "animation.classicStyleEnabled", "animation.speedMultiplier");
         bind(values, "tooltips", ClientTooltipConfig.SPEC, "advanced.itemTagsEnabled", "materials.customNukeEnabled");
         bind(values, "effects", ClientEffectsConfig.SPEC, "mainMenu.customSplashesEnabled", "hud.lookOverlayEnabled", "nuclear.hudFlashEnabled", "nuclear.hudShakeEnabled", "recipeViewer.hideSecretsEnabled", "coolingTower.steamParticlesEnabled", "solarBoiler.maxHeliostatBeams", "hud.blockStateDebugEnabled", "hud.modeBadgesEnabled", "worldScenes.remoteOrbitalMessagesEnabled");
+        bind(values, "effects", ClientEffectsConfig.SPEC, "hud.jetpack.horizontalOffset", "hud.jetpack.verticalOffset",
+                "hud.jetpack.mirrorHorizontally", "hud.jetpack.mirrorVertically", "hud.jetpack.scale");
         bind(values, "reeds", ReedsRenderConfig.SPEC, "rendering.underwaterSegmentsEnabled");
         bind(values, "rebar", RebarConfig.SPEC, "geometry.simplifiedModelEnabled", "rendering.maxWetConcreteSurfacesPerFrame");
         bind(values, "tools", CobaltToolClientConfig.SPEC, "hud.horizontalOffset", "hud.verticalOffset");

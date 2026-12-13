@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "B B",
+    "RWR",
+    "M M"
+  ],
+  "key": {
+    "B": {
+      "tag": "hbm:gun_parts/barrels/heavy/weapon_steel"
+    },
+    "R": {
+      "tag": "hbm:gun_parts/receivers/heavy/weapon_steel"
+    },
+    "W": {
+      "item": "hbm:jetpack_part_wings"
+    },
+    "M": {
+      "item": "hbm:circuit_bismoid"
+    }
+  },
+  "result": {
+    "id": "hbm:jetpack_part_wings_rocket"
+  }
+}

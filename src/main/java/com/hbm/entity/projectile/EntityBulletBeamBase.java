@@ -39,7 +39,7 @@ public class EntityBulletBeamBase extends Entity implements IEntityWithComplexSp
     @Override public int legacyTrackingRange(){return 250;}
     @Override public boolean shouldRenderAtSqrDistance(double distance){double range=getBoundingBox().getSize()*64*10;return distance<range*range;}
     public void setRotationsFromVector(Vec3 delta){setXRot((float)(-Math.asin(delta.y/delta.length())*180/Math.PI));setYRot((float)(-Math.atan2(delta.x,delta.z)*180/Math.PI));directionFromRotations();}
-    private void directionFromRotations(){float yaw=getYRot()/180F*(float)Math.PI,pitch=getXRot()/180F*(float)Math.PI;headingX=-Mth.sin(yaw)*Mth.cos(pitch);headingZ=Mth.cos(yaw)*Mth.cos(pitch);headingY=-Mth.sin(pitch);}
+    public void directionFromRotations(){float yaw=getYRot()/180F*(float)Math.PI,pitch=getXRot()/180F*(float)Math.PI;headingX=-Mth.sin(yaw)*Mth.cos(pitch);headingZ=Mth.cos(yaw)*Mth.cos(pitch);headingY=-Mth.sin(pitch);}
     public void performHitscanExternal(double range){headingX*=range;headingY*=range;headingZ*=range;performHitscan();}
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder){builder.define(CONFIG,"");}
     public void setBulletConfig(BulletConfig value){config=value;entityData.set(CONFIG,value.identifier.toString());}

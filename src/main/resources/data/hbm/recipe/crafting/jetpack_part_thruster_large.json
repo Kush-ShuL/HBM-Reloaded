@@ -10,14 +10,9 @@
     "W": {
       "tag": "c:plates/weapon_steel"
     },
-    "P": [
-      {
-        "tag": "c:plates/rubber"
-      },
-      {
-        "item": "hbm:pads_rubber"
-      }
-    ],
+    "P": {
+      "tag": "hbm:pipes/rubber"
+    },
     "M": {
       "item": "hbm:motor_desh"
     },

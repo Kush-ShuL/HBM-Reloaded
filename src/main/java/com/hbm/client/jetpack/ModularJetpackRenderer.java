@@ -56,14 +56,21 @@ public final class ModularJetpackRenderer extends BlockEntityWithoutLevelRendere
             case THRUSTERS->part(mesh,"Thrusters","thruster",pose,buffers,light,overlay);
             case THRUSTER_LARGE->part(mesh,"ThrusterLarge","thruster_large",pose,buffers,light,overlay);
             case STABILIZER->part(mesh,"Stabilizer","stabilizer",pose,buffers,light,overlay);
-            case WINGS,WINGS_LMG->{
-                float extension=folded*12;
-                pose.pushPose();pose.translate(-extension,0,0);part(mesh,"WingLeft","wings",pose,buffers,light,overlay);
-                if (installed == Part.WINGS_LMG) part(mesh,"LMGLeft","lmg",pose,buffers,light,overlay);
-                pose.popPose();
-                pose.pushPose();pose.translate(extension,0,0);part(mesh,"WingRight","wings",pose,buffers,light,overlay);
-                if (installed == Part.WINGS_LMG) part(mesh,"LMGRight","lmg",pose,buffers,light,overlay);
-                pose.popPose();
+            case WINGS, WINGS_LMG, WINGS_HMG, WINGS_LASER, WINGS_ROCKET -> {
+                for (int side : new int[]{-1, 1}) {
+                    String suffix = side < 0 ? "Left" : "Right";
+                    pose.pushPose();
+                    pose.translate(side * folded * 12, 0, 0);
+                    part(mesh, "Wing" + suffix, "wings", pose, buffers, light, overlay);
+                    switch (installed) {
+                        case WINGS_LMG -> part(mesh, "LMG" + suffix, "lmg", pose, buffers, light, overlay);
+                        case WINGS_HMG -> part(mesh, "HMG" + suffix, "hmg", pose, buffers, light, overlay);
+                        case WINGS_LASER -> part(mesh, "Laser" + suffix, "laser", pose, buffers, light, overlay);
+                        case WINGS_ROCKET -> part(mesh, "Rocket" + suffix, "rocket", pose, buffers, light, overlay);
+                        default -> {}
+                    }
+                    pose.popPose();
+                }
             }
         }
     }
@@ -89,7 +96,9 @@ public final class ModularJetpackRenderer extends BlockEntityWithoutLevelRendere
                 case THRUSTER_LARGE -> { pose.translate(0,-.5,0); pose.scale(.625F,.625F,.625F); }
                 case STABILIZER -> { pose.translate(1,-.5,0); pose.scale(.75F,.75F,.75F); }
                 case WINGS -> { pose.translate(-1,2,0); pose.scale(.75F,.75F,.75F); }
-                case WINGS_LMG -> { pose.translate(-4.5,6,0); pose.scale(.625F,.625F,.625F); }
+                case WINGS_LMG, WINGS_HMG -> { pose.translate(-4.5,6,0); pose.scale(.625F,.625F,.625F); }
+                case WINGS_LASER -> { pose.translate(-2.5,3,0); pose.scale(.75F,.75F,.75F); }
+                case WINGS_ROCKET -> { pose.translate(-3,5,0); pose.scale(.6875F,.6875F,.6875F); }
                 default -> {}
             }
             renderPart(mesh,item.part,1,pose,buffers,light,overlay);

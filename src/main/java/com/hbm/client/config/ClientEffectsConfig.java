@@ -32,6 +32,9 @@ public final class ClientEffectsConfig {
     private static final ModConfigSpec.BooleanValue LOOK_OVERLAY;
     // 是否额外显示所指方块的真实注册ID和状态属性；默认关闭，受观察提示总开关控制。
     private static final ModConfigSpec.BooleanValue BLOCK_STATE_DEBUG;
+    public static final ModConfigSpec.IntValue JETPACK_X, JETPACK_Y;
+    public static final ModConfigSpec.BooleanValue JETPACK_RIGHT, JETPACK_BOTTOM;
+    public static final ModConfigSpec.DoubleValue JETPACK_SCALE;
 
     static {
         var builder = new ModConfigSpec.Builder();
@@ -81,6 +84,13 @@ public final class ClientEffectsConfig {
                 "在准星旁额外显示所指方块的注册ID、描述键和当前状态属性。默认false；仅在观察提示总开关开启时显示。",
                 "显示当前原生方块状态，不生成旧版元数据编号，不改变方块或存档。")
                 .define(java.util.List.of("hud", "blockStateDebugEnabled"), false);
+        builder.push("hud").push("jetpack");
+        JETPACK_X = builder.defineInRange("horizontalOffset", 5, Integer.MIN_VALUE, Integer.MAX_VALUE);
+        JETPACK_Y = builder.defineInRange("verticalOffset", 5, Integer.MIN_VALUE, Integer.MAX_VALUE);
+        JETPACK_RIGHT = builder.define("mirrorHorizontally", true);
+        JETPACK_BOTTOM = builder.define("mirrorVertically", true);
+        JETPACK_SCALE = builder.defineInRange("scale", .75, .01, 16);
+        builder.pop(2);
         SPEC = builder.build();
     }
 

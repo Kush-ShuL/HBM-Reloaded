@@ -23,7 +23,10 @@ public final class JetpackNetwork {
     // Entity equality compares numeric ids, shared by the integrated server and its client.
     // Keep each actual player's input separate; lifecycle hooks release these strong keys.
     private static final Map<Player, Keys> KEYS = Collections.synchronizedMap(new IdentityHashMap<>());
-    private static final class Keys { volatile boolean jump, toggle, fire, gliding, thrust; }
+    private static final class Keys {
+        volatile boolean jump, toggle, fire, reload, gliding, thrust;
+        volatile int throttleDirection;
+    }
     private static Keys keys(Player player) { synchronized (KEYS) { return KEYS.computeIfAbsent(player, ignored -> new Keys()); } }
     public static Consumer<State> CLIENT_STATE = state -> { };
     public static BiConsumer<Integer, Integer> CLIENT_EXHAUST = (player, mode) -> { };
@@ -35,11 +38,23 @@ public final class JetpackNetwork {
         }, in -> new Controls(in.readBoolean(), in.readBoolean()));
         @Override public Type<Controls> type() { return TYPE; }
     }
-    public record WingTrigger(boolean held) implements CustomPacketPayload {
-        public static final Type<WingTrigger> TYPE = new Type<>(id("jetpack_wing_trigger"));
+    public record WingTrigger(boolean held, boolean reload, boolean up, boolean down) implements CustomPacketPayload {
+        public static final Type<WingTrigger> TYPE = new Type<>(id("modular_jetpack_controls"));
         public static final StreamCodec<RegistryFriendlyByteBuf, WingTrigger> CODEC =
-                StreamCodec.of((out, value) -> out.writeBoolean(value.held()), in -> new WingTrigger(in.readBoolean()));
+                StreamCodec.of((out, value) -> {
+                    out.writeBoolean(value.held());
+                    out.writeBoolean(value.reload());
+                    out.writeBoolean(value.up());
+                    out.writeBoolean(value.down());
+                }, in -> new WingTrigger(in.readBoolean(), in.readBoolean(), in.readBoolean(), in.readBoolean()));
         @Override public Type<WingTrigger> type() { return TYPE; }
+    }
+    public record Enabled(int playerId, boolean enabled) implements CustomPacketPayload {
+        public static final Type<Enabled> TYPE = new Type<>(id("tracked_jetpack_state"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Enabled> CODEC = StreamCodec.of((out, value) -> {
+            out.writeVarInt(value.playerId()); out.writeBoolean(value.enabled());
+        }, in -> new Enabled(in.readVarInt(), in.readBoolean()));
+        @Override public Type<Enabled> type() { return TYPE; }
     }
     public record Flight(int playerId, boolean gliding, boolean thrust) implements CustomPacketPayload {
         public static final Type<Flight> TYPE = new Type<>(id("modular_jetpack_flight"));
@@ -49,6 +64,8 @@ public final class JetpackNetwork {
         @Override public Type<Flight> type() { return TYPE; }
     }
     public static boolean firing(Player player) { var keys = KEYS.get(player); return keys != null && keys.fire; }
+    static boolean reloading(Player player) { var keys = KEYS.get(player); return keys != null && keys.reload; }
+    static int throttleDirection(Player player) { var keys = KEYS.get(player); return keys == null ? 0 : keys.throttleDirection; }
     public static boolean gliding(Player player) { var keys = KEYS.get(player); return keys != null && keys.gliding; }
     public static boolean thrust(Player player) { var keys = KEYS.get(player); return keys != null && keys.thrust; }
     static void setFlying(Player player, boolean gliding, boolean thrust) {
@@ -64,8 +81,10 @@ public final class JetpackNetwork {
                 && ModularJetpackItem.worn(player).isEmpty()) setFlying(player, false, false);
     }
     private static void tracking(PlayerEvent.StartTracking event) {
-        if (event.getEntity() instanceof ServerPlayer observer && event.getTarget() instanceof Player target)
+        if (event.getEntity() instanceof ServerPlayer observer && event.getTarget() instanceof Player target) {
             PacketDistributor.sendToPlayer(observer, new Flight(target.getId(),gliding(target),thrust(target)));
+            PacketDistributor.sendToPlayer(observer, new Enabled(target.getId(), enabled(target)));
+        }
     }
     public record Cycle() implements CustomPacketPayload {
         public static final Type<Cycle> TYPE = new Type<>(id("cycle_modular_jetpack"));
@@ -103,6 +122,8 @@ public final class JetpackNetwork {
         // A held toggle is not a new press when crossing a dimension boundary.
         keys(event.getEntity()).jump = false;
         keys(event.getEntity()).fire = false;
+        keys(event.getEntity()).reload = false;
+        keys(event.getEntity()).throttleDirection = 0;
         if (event.getEntity() instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, new State(enabled(player), false));
     }
     private static void logout(PlayerEvent.PlayerLoggedOutEvent event) { clearKeys(event.getEntity()); }
@@ -119,7 +140,16 @@ public final class JetpackNetwork {
     private static void payloads(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
         registrar.playToServer(WingTrigger.TYPE, WingTrigger.CODEC, (packet, context) ->
-                context.enqueueWork(() -> keys(context.player()).fire = packet.held()));
+                context.enqueueWork(() -> {
+                    var keys = keys(context.player());
+                    keys.fire = packet.held();
+                    keys.reload = packet.reload();
+                    keys.throttleDirection = Boolean.compare(packet.up(), packet.down());
+                }));
+        registrar.playToClient(Enabled.TYPE, Enabled.CODEC, (packet, context) -> context.enqueueWork(() -> {
+            if (context.player().level().getEntity(packet.playerId()) instanceof Player target)
+                target.getPersistentData().putBoolean("enableBackpack", packet.enabled());
+        }));
         registrar.playToClient(Flight.TYPE, Flight.CODEC, (packet, context) -> context.enqueueWork(() -> {
             if (context.player().level().getEntity(packet.playerId()) instanceof Player target) {
                 var keys = keys(target);
@@ -135,6 +165,7 @@ public final class JetpackNetwork {
             if (packet.toggle() && !keys.toggle) {
                 boolean enabled = !enabled(player); player.getPersistentData().putBoolean("enableBackpack", enabled);
                 PacketDistributor.sendToPlayer(player, new State(enabled, true));
+                PacketDistributor.sendToPlayersTrackingEntity(player, new Enabled(player.getId(), enabled));
             }
             keys.jump = packet.jump(); keys.toggle = packet.toggle();
         }));

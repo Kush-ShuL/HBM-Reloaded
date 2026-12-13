@@ -27,7 +27,7 @@ public final class JetpackArmorBars {
         if (stack.getItem() instanceof ModularJetpackItem) {
             var tank = ModularJetpackItem.getInstalledTank(stack);
             if (tank != null) {
-                float fuel = (float) ModularJetpackItem.getFuel(stack) / ModularJetpackItem.getMaxFuel(stack);
+                float fuel = (float) ModularJetpackItem.fuelMicros(stack) / (1000 * ModularJetpackItem.getMaxFuel(stack));
                 result.add(new Bar(fuel, HbmFluids.fromName(tank.tankType).getColor()));
             }
         }
