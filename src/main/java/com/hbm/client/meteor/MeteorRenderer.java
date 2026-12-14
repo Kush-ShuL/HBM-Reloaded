@@ -12,7 +12,7 @@ import org.joml.Quaternionf;
 
 /** Exact RenderMeteor six faces/UVs, X180 + diagonal spin + scale5 + Z180. */
 public final class MeteorRenderer extends EntityRenderer<Entity> {
-    public static final ResourceLocation TEXTURE=ResourceLocation.parse("hbm:textures/blocks/block_meteor_molten.png");
+    public static final ResourceLocation TEXTURE=ResourceLocation.parse("hbm:textures/block/block_meteor_molten.png");
     private static final float AXIS=(float)(1/Math.sqrt(3));
     private static final float[][] VERTICES={
         {-.5F,-.5F,-.5F,1,0},{.5F,-.5F,-.5F,0,0},{.5F,.5F,-.5F,0,1},{-.5F,.5F,-.5F,1,1},
